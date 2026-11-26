@@ -1,0 +1,12 @@
+{
+  "name": "metallurgy-ai-lca-platform",
+  "version": "1.0.0",
+  "description": "AI-Driven Life Cycle Assessment (LCA) Platform for Sustainable Metallurgy & Mining",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tests/lca-engine.test.mjs"
+  },
+  "keywords": ["lca", "metallurgy", "sustainability", "ai", "carbon-credits"],
+  "license": "MIT"
+}
