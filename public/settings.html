@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Settings — CircuLCA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+/* ═══════════════════════════════════════════
+   DESIGN TOKENS
+═══════════════════════════════════════════ */
+:root{
+  --bg:#070A12;--ink:#F5F0E8;--mut:#B3BAC8;
+  --cu:#FF9A5C;--aq:#5EF2C0;--vi:#B7A6FF;
+  --glass:rgba(255,255,255,.07);--line:rgba(255,255,255,.16);
+  --dot:rgba(255,255,255,.08);--err:#FF7A7A;
+  --r:14px;--r-sm:8px;--r-lg:20px;
+  --transition:.25s ease;
+}
+[data-theme=light]{
+  --bg:#F5F0E6;--ink:#1B1712;--mut:#5A5348;
+  --cu:#D2561A;--aq:#0B8F6A;--vi:#6B4BEE;
+  --glass:rgba(255,255,255,.68);--line:rgba(30,22,12,.18);
+  --dot:rgba(30,22,12,.06);--err:#C0392B;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+
+body{
+  font-family:'Inter',sans-serif;
+  background:
+    radial-gradient(ellipse 60% 50% at 12% 8%,rgba(124,104,240,.20),transparent 60%),
+    radial-gradient(ellipse 55% 50% at 92% 92%,rgba(255,138,76,.14),transparent 60%),
+    var(--bg);
+  background-attachment:fixed;
+  color:var(--ink);
+  min-height:100vh;
+  transition:background var(--transition),color var(--transition);
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:radial-gradient(var(--dot) 1px,transparent 1.3px);
+  background-size:30px 30px;
+}
+
+/* ═══════════════════════════════════════════
+   SIDEBAR
+═══════════════════════════════════════════ */
+.sidebar{
+  position:fixed;left:0;top:0;width:260px;height:100vh;z-index:100;
+  background:rgba(7,10,18,.92);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-right:1px solid var(--line);
+  display:flex;flex-direction:column;
+  transition:transform .3s ease;
+}
+[data-theme=light] .sidebar{background:rgba(245,240,230,.92);}
+
+.sb-logo{padding:28px 20px 20px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);}
+.logo-ring{width:36px;height:36px;border-radius:50%;position:relative;animation:spin 8s linear infinite;flex-shrink:0;}
+.logo-ring::before{content:"";position:absolute;inset:2px;border-radius:50%;border:3px solid transparent;border-top-color:var(--cu);border-right-color:var(--aq);border-bottom-color:var(--vi);}
+@keyframes spin{to{transform:rotate(360deg);}}
+.logo-text{font-family:'Outfit',sans-serif;font-weight:300;font-size:20px;letter-spacing:-.3px;}
+.logo-text span{color:var(--aq);}
+
+.sb-nav{flex:1;padding:16px 0;overflow-y:auto;}
+.nav-section-label{font-family:'DM Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:var(--mut);padding:16px 20px 6px;opacity:.7;}
+.nav-item{
+  display:flex;align-items:center;gap:12px;
+  padding:11px 20px;margin:2px 10px;border-radius:10px;
+  font-size:13.5px;font-weight:500;color:var(--mut);
+  text-decoration:none;cursor:pointer;
+  transition:all var(--transition);position:relative;
+}
+.nav-item:hover{color:var(--ink);background:var(--glass);}
+.nav-item.active{
+  color:var(--cu);
+  background:linear-gradient(90deg,rgba(255,154,92,.18),transparent);
+  border-left:2px solid var(--cu);
+  margin-left:8px;padding-left:18px;
+}
+.nav-item svg{width:17px;height:17px;flex-shrink:0;opacity:.8;}
+.nav-item.active svg{opacity:1;}
+.nav-badge{margin-left:auto;background:var(--cu);color:#fff;font-size:9px;font-family:'DM Mono',monospace;padding:2px 7px;border-radius:999px;font-weight:500;}
+
+.sb-footer{padding:16px;border-top:1px solid var(--line);}
+.sb-user{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;background:var(--glass);}
+.sb-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--cu),var(--vi));display:flex;align-items:center;justify-content:center;font-family:'Outfit',sans-serif;font-size:12px;font-weight:600;color:#fff;flex-shrink:0;}
+.sb-name{font-size:12.5px;font-weight:600;}
+.sb-role{font-size:10px;color:var(--mut);font-family:'DM Mono',monospace;}
+
+/* ═══════════════════════════════════════════
+   APP SHELL
+═══════════════════════════════════════════ */
+.app-main{margin-left:260px;min-height:100vh;position:relative;z-index:1;}
+.app-header{
+  position:sticky;top:0;z-index:50;height:64px;
+  background:rgba(7,10,18,.7);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--line);
+  display:flex;align-items:center;padding:0 28px;gap:16px;
+}
+[data-theme=light] .app-header{background:rgba(245,240,230,.75);}
+.breadcrumb{font-family:'DM Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--mut);display:flex;align-items:center;gap:8px;}
+.breadcrumb span{color:var(--ink);}
+.header-right{margin-left:auto;display:flex;align-items:center;gap:10px;}
+.btn-icon{background:var(--glass);border:1px solid var(--line);border-radius:8px;padding:7px 14px;cursor:pointer;font-size:11px;font-family:'DM Mono',monospace;color:var(--mut);transition:all var(--transition);}
+.btn-icon:hover{color:var(--ink);border-color:var(--cu);}
+#mb{display:none;background:none;border:none;cursor:pointer;color:var(--ink);}
+
+/* ═══════════════════════════════════════════
+   PAGE CONTENT
+═══════════════════════════════════════════ */
+.page-content{padding:32px 28px 60px;}
+
+.page-hero{margin-bottom:28px;}
+.page-title{font-family:'Outfit',sans-serif;font-weight:300;font-size:28px;letter-spacing:-.5px;margin-bottom:4px;}
+.page-title em{font-family:'Instrument Serif',serif;font-style:italic;color:var(--vi);}
+.page-sub{font-size:13px;color:var(--mut);}
+
+/* Settings Tab Nav */
+.settings-tabs{
+  display:flex;gap:0;border-bottom:1px solid var(--line);
+  margin-bottom:32px;overflow-x:auto;
+}
+.stab{
+  padding:12px 20px;font-size:13px;font-weight:500;color:var(--mut);
+  cursor:pointer;border:none;background:none;position:relative;
+  white-space:nowrap;transition:color var(--transition);font-family:'Inter',sans-serif;
+}
+.stab::after{content:"";position:absolute;bottom:-1px;left:0;right:0;height:2px;background:var(--cu);transform:scaleX(0);transition:transform var(--transition);border-radius:2px 2px 0 0;}
+.stab:hover{color:var(--ink);}
+.stab.active{color:var(--cu);}
+.stab.active::after{transform:scaleX(1);}
+
+/* Settings Panels */
+.settings-panel{display:none;}
+.settings-panel.active{display:block;}
+
+/* Grid layout for settings */
+.sg-2{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.sg-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;}
+@media(max-width:900px){.sg-2,.sg-3{grid-template-columns:1fr;}}
+
+/* Cards */
+.s-card{
+  background:var(--glass);
+  border:1px solid var(--line);
+  border-radius:var(--r-lg);
+  padding:28px;
+  margin-bottom:20px;
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+}
+.s-card-title{
+  font-family:'Outfit',sans-serif;font-weight:400;font-size:16px;
+  margin-bottom:4px;letter-spacing:-.2px;
+}
+.s-card-desc{font-size:12px;color:var(--mut);margin-bottom:20px;font-family:'DM Mono',monospace;}
+
+/* Profile Hero */
+.profile-hero{
+  display:flex;align-items:center;gap:24px;
+  padding:28px;border-radius:var(--r-lg);
+  background:linear-gradient(135deg,rgba(183,166,255,.12),rgba(94,242,192,.08));
+  border:1px solid var(--line);
+  margin-bottom:20px;
+  position:relative;overflow:hidden;
+}
+.profile-hero::before{
+  content:"";position:absolute;top:-40px;right:-40px;
+  width:150px;height:150px;border-radius:50%;
+  background:radial-gradient(var(--vi),transparent 70%);
+  opacity:.12;
+}
+.ph-avatar{
+  width:80px;height:80px;border-radius:50%;flex-shrink:0;
+  background:linear-gradient(135deg,var(--cu),var(--vi));
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Outfit',sans-serif;font-size:28px;font-weight:300;color:#fff;
+  box-shadow:0 0 0 3px rgba(183,166,255,.3);
+  position:relative;z-index:1;
+}
+.ph-info{position:relative;z-index:1;}
+.ph-name{font-family:'Outfit',sans-serif;font-weight:300;font-size:22px;letter-spacing:-.3px;margin-bottom:3px;}
+.ph-job{font-size:13px;color:var(--mut);margin-bottom:8px;}
+.ph-tags{display:flex;gap:8px;flex-wrap:wrap;}
+.ph-tag{padding:4px 12px;border-radius:999px;font-size:11px;font-family:'DM Mono',monospace;letter-spacing:.05em;}
+.ph-tag.role{background:rgba(94,242,192,.15);color:var(--aq);border:1px solid rgba(94,242,192,.25);}
+.ph-tag.org{background:rgba(255,154,92,.12);color:var(--cu);border:1px solid rgba(255,154,92,.2);}
+
+/* Floating Label Inputs */
+.fl-group{position:relative;margin-bottom:20px;}
+.fl-group input,.fl-group select,.fl-group textarea{
+  width:100%;padding:18px 14px 8px;
+  background:rgba(255,255,255,.04);
+  border:1px solid var(--line);
+  border-radius:10px;
+  color:var(--ink);font-size:14px;font-family:'Inter',sans-serif;
+  outline:none;transition:border-color var(--transition),background var(--transition);
+  appearance:none;-webkit-appearance:none;
+}
+.fl-group textarea{resize:vertical;min-height:90px;padding-top:20px;}
+[data-theme=light] .fl-group input,[data-theme=light] .fl-group select,[data-theme=light] .fl-group textarea{
+  background:rgba(0,0,0,.04);
+}
+.fl-group input:focus,.fl-group select:focus,.fl-group textarea:focus{border-color:var(--cu);}
+.fl-label{
+  position:absolute;left:14px;top:50%;transform:translateY(-50%);
+  font-size:14px;color:var(--mut);pointer-events:none;
+  transition:all var(--transition);
+}
+.fl-group textarea~.fl-label{top:14px;transform:none;}
+.fl-group input:focus~.fl-label,
+.fl-group input:not(:placeholder-shown)~.fl-label,
+.fl-group select:focus~.fl-label,
+.fl-group select:not(:placeholder-shown)~.fl-label{
+  top:8px;transform:none;font-size:10px;color:var(--cu);font-family:'DM Mono',monospace;letter-spacing:.06em;text-transform:uppercase;
+}
+
+/* Buttons */
+.btn-primary{
+  padding:11px 24px;border-radius:10px;border:none;
+  background:linear-gradient(135deg,var(--cu),var(--vi));
+  color:#fff;font-size:13px;font-weight:600;cursor:pointer;
+  font-family:'Inter',sans-serif;transition:opacity var(--transition),transform var(--transition);
+  letter-spacing:.02em;
+}
+.btn-primary:hover{opacity:.88;transform:translateY(-1px);}
+.btn-secondary{
+  padding:11px 24px;border-radius:10px;
+  border:1px solid var(--line);background:var(--glass);
+  color:var(--ink);font-size:13px;font-weight:500;cursor:pointer;
+  font-family:'Inter',sans-serif;transition:all var(--transition);
+}
+.btn-secondary:hover{border-color:var(--cu);color:var(--cu);}
+.btn-danger{
+  padding:10px 22px;border-radius:10px;
+  border:1px solid var(--err);background:transparent;
+  color:var(--err);font-size:13px;font-weight:500;cursor:pointer;
+  font-family:'Inter',sans-serif;transition:all var(--transition);
+}
+.btn-danger:hover{background:rgba(255,122,122,.1);}
+
+/* Danger Zone */
+.danger-card{
+  background:rgba(255,122,122,.04);
+  border:1px solid rgba(255,122,122,.3);
+  border-radius:var(--r-lg);
+  padding:24px 28px;margin-bottom:20px;
+}
+.danger-title{font-size:14px;font-weight:600;color:var(--err);margin-bottom:6px;display:flex;align-items:center;gap:8px;}
+.danger-desc{font-size:12px;color:var(--mut);margin-bottom:16px;}
+
+/* Toggle Switch */
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line);}
+.toggle-row:last-child{border-bottom:none;}
+.toggle-info .tg-label{font-size:14px;font-weight:500;margin-bottom:2px;}
+.toggle-info .tg-desc{font-size:11px;color:var(--mut);font-family:'DM Mono',monospace;}
+.toggle-sw{width:44px;height:24px;border-radius:999px;background:var(--line);position:relative;cursor:pointer;transition:background .3s;flex-shrink:0;}
+.toggle-sw.on{background:var(--aq);}
+.toggle-sw::after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;top:3px;left:3px;transition:transform .3s;box-shadow:0 2px 4px rgba(0,0,0,.3);}
+.toggle-sw.on::after{transform:translateX(20px);}
+
+/* Chip group */
+.chip-group{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;}
+.chip{
+  padding:7px 16px;border-radius:999px;border:1px solid var(--line);
+  font-size:12px;font-family:'DM Mono',monospace;color:var(--mut);
+  cursor:pointer;transition:all var(--transition);background:transparent;
+}
+.chip:hover{border-color:var(--cu);color:var(--cu);}
+.chip.active{background:rgba(255,154,92,.15);border-color:var(--cu);color:var(--cu);}
+.chip.active-aq{background:rgba(94,242,192,.15);border-color:var(--aq);color:var(--aq);}
+.chip.active-vi{background:rgba(183,166,255,.15);border-color:var(--vi);color:var(--vi);}
+
+/* Team Table */
+.team-table{width:100%;border-collapse:collapse;}
+.team-table th{font-family:'DM Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--mut);padding:10px 14px;border-bottom:1px solid var(--line);text-align:left;font-weight:400;}
+.team-table td{padding:14px;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:middle;}
+[data-theme=light] .team-table td{border-bottom-color:rgba(0,0,0,.05);}
+.team-table tr:last-child td{border-bottom:none;}
+.team-avatar{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Outfit',sans-serif;font-size:12px;font-weight:600;color:#fff;flex-shrink:0;}
+.member-cell{display:flex;align-items:center;gap:10px;}
+.member-name{font-size:13.5px;font-weight:500;}
+.member-email{font-size:11px;color:var(--mut);font-family:'DM Mono',monospace;}
+.status-pill{padding:3px 10px;border-radius:999px;font-size:10px;font-family:'DM Mono',monospace;letter-spacing:.04em;}
+.status-pill.active{background:rgba(94,242,192,.15);color:var(--aq);border:1px solid rgba(94,242,192,.25);}
+.status-pill.pending{background:rgba(255,154,92,.12);color:var(--cu);border:1px solid rgba(255,154,92,.2);}
+.role-badge{padding:3px 10px;border-radius:6px;font-size:10px;font-family:'DM Mono',monospace;background:var(--glass);border:1px solid var(--line);color:var(--mut);}
+.action-btn{background:none;border:1px solid var(--line);border-radius:7px;padding:5px 10px;font-size:11px;color:var(--mut);cursor:pointer;transition:all var(--transition);}
+.action-btn:hover{border-color:var(--cu);color:var(--cu);}
+.you-tag{font-size:9px;background:rgba(183,166,255,.15);color:var(--vi);padding:2px 7px;border-radius:999px;font-family:'DM Mono',monospace;margin-left:5px;}
+
+/* API Keys */
+.api-key-box{
+  display:flex;align-items:center;gap:10px;
+  background:rgba(0,0,0,.2);border:1px solid var(--line);
+  border-radius:10px;padding:14px 16px;margin-bottom:14px;
+  font-family:'DM Mono',monospace;font-size:13px;
+}
+[data-theme=light] .api-key-box{background:rgba(0,0,0,.04);}
+.api-key-val{flex:1;color:var(--mut);letter-spacing:.08em;}
+.btn-copy{
+  padding:6px 14px;border-radius:7px;border:1px solid var(--line);
+  background:var(--glass);color:var(--aq);font-size:11px;
+  font-family:'DM Mono',monospace;cursor:pointer;transition:all var(--transition);
+  white-space:nowrap;
+}
+.btn-copy:hover{border-color:var(--aq);background:rgba(94,242,192,.08);}
+
+/* Connected Sources */
+.source-row{
+  display:flex;align-items:center;gap:14px;
+  padding:16px 0;border-bottom:1px solid var(--line);
+}
+.source-row:last-child{border-bottom:none;}
+.source-icon{
+  width:38px;height:38px;border-radius:10px;
+  background:var(--glass);border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;
+}
+.source-info{flex:1;}
+.source-name{font-size:13.5px;font-weight:500;margin-bottom:2px;}
+.source-detail{font-size:11px;color:var(--mut);font-family:'DM Mono',monospace;}
+.source-status{display:flex;align-items:center;gap:5px;font-size:11px;font-family:'DM Mono',monospace;white-space:nowrap;}
+.dot-ind{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.dot-ind.green{background:var(--aq);}
+.dot-ind.red{background:var(--err);}
+.dot-ind.yellow{background:#F5C842;}
+
+/* Radio chips */
+.radio-group{display:flex;gap:10px;flex-wrap:wrap;}
+.radio-chip input[type=radio]{display:none;}
+.radio-chip label{
+  padding:8px 18px;border-radius:999px;border:1px solid var(--line);
+  font-size:12px;font-family:'DM Mono',monospace;color:var(--mut);
+  cursor:pointer;transition:all var(--transition);display:block;
+}
+.radio-chip input[type=radio]:checked+label{
+  background:rgba(94,242,192,.15);border-color:var(--aq);color:var(--aq);
+}
+
+/* Theme Cards */
+.theme-cards{display:flex;gap:14px;margin-bottom:24px;flex-wrap:wrap;}
+.theme-card{
+  flex:1;min-width:140px;border-radius:14px;overflow:hidden;cursor:pointer;
+  border:2px solid var(--line);transition:all var(--transition);position:relative;
+}
+.theme-card.selected{border-color:var(--cu);}
+.theme-card.selected::after{content:"✓";position:absolute;top:8px;right:10px;width:20px;height:20px;border-radius:50%;background:var(--cu);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;line-height:20px;text-align:center;}
+.theme-preview{height:70px;display:flex;flex-direction:column;justify-content:flex-end;padding:8px;}
+.tc-dark{background:linear-gradient(160deg,#0D1117,#1A1D2A);}
+.tc-light{background:linear-gradient(160deg,#F5F0E6,#E8E0D5);}
+.tc-system{background:linear-gradient(160deg,#1A1D2A 50%,#F5F0E6 50%);}
+.tc-bar{height:4px;border-radius:2px;width:60%;background:rgba(255,255,255,.2);margin-bottom:3px;}
+.tc-bar.dark-line{background:rgba(255,255,255,.2);}
+.tc-bar.light-line{background:rgba(0,0,0,.15);}
+.theme-card-label{padding:8px 12px;font-size:12px;font-family:'DM Mono',monospace;text-align:center;background:var(--glass);}
+
+/* Color Swatches */
+.swatch-row{display:flex;gap:12px;margin-bottom:24px;}
+.swatch{width:36px;height:36px;border-radius:50%;cursor:pointer;transition:transform .2s,box-shadow .2s;border:3px solid transparent;}
+.swatch.selected{border-color:var(--ink);transform:scale(1.15);}
+.swatch:hover{transform:scale(1.1);}
+
+/* Density / Font row */
+.option-chips-row{display:flex;gap:8px;}
+.opt-chip{
+  padding:7px 16px;border-radius:8px;border:1px solid var(--line);
+  font-size:12px;color:var(--mut);cursor:pointer;transition:all var(--transition);
+  background:transparent;font-family:'DM Mono',monospace;
+}
+.opt-chip.selected{background:rgba(183,166,255,.15);border-color:var(--vi);color:var(--vi);}
+.opt-chip:hover{border-color:var(--mut);}
+
+/* Section dividers inside cards */
+.s-divider{height:1px;background:var(--line);margin:20px 0;}
+.s-label{font-size:11px;font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:.1em;color:var(--mut);margin-bottom:10px;}
+
+/* Toast */
+.toast{
+  position:fixed;bottom:24px;right:24px;z-index:200;
+  background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid var(--aq);border-radius:14px;
+  padding:14px 20px;font:500 13px 'DM Mono',monospace;
+  color:var(--aq);letter-spacing:.06em;
+  opacity:0;transform:translateY(10px);
+  transition:all .3s;pointer-events:none;
+  display:flex;align-items:center;gap:10px;
+}
+.toast.show{opacity:1;transform:none;}
+.toast-icon{font-size:16px;}
+
+/* Select styling */
+select option{background:var(--bg);color:var(--ink);}
+
+/* Mobile overlay */
+.sb-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99;}
+body.sb-open .sb-overlay{display:block;}
+
+/* Responsive */
+@media(max-width:900px){
+  .app-main{margin-left:0;}
+  .sidebar{transform:translateX(-260px);}
+  body.sb-open .sidebar{transform:translateX(0);}
+  #mb{display:flex;}
+  .settings-tabs{margin:0 -4px 24px;}
+  .stab{padding:10px 14px;font-size:12px;}
+}
+
+/* Invite row */
+.invite-row{display:flex;gap:10px;align-items:flex-end;}
+.invite-row .fl-group{flex:1;margin-bottom:0;}
+.invite-row select{padding:14px 14px 14px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:10px;color:var(--ink);font-size:13px;font-family:'Inter',sans-serif;outline:none;}
+
+/* Webhook box */
+.webhook-box{font-family:'DM Mono',monospace;font-size:11px;color:var(--mut);padding:12px 14px;background:rgba(0,0,0,.2);border-radius:8px;border:1px solid var(--line);word-break:break-all;margin-bottom:14px;}
+[data-theme=light] .webhook-box{background:rgba(0,0,0,.04);}
+
+/* Button row */
+.btn-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+
+/* Form section header */
+.form-section-hd{font-family:'Outfit',sans-serif;font-size:14px;font-weight:500;margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;}
+.form-section-hd::before{content:"";width:3px;height:16px;border-radius:2px;background:var(--cu);}
+
+</style>
+</head>
+<body>
+
+<!-- ░░░ SIDEBAR ░░░ -->
+<div class="sb-overlay" onclick="document.body.classList.remove('sb-open')"></div>
+<aside class="sidebar" id="sb">
+  <div class="sb-logo">
+    <div class="logo-ring"></div>
+    <span class="logo-text">Circu<span>LCA</span></span>
+  </div>
+  <nav class="sb-nav">
+    <div class="nav-section-label">Main</div>
+    <a href="dashboard.html" class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="7" height="8" rx="1.5"/><rect x="14" y="3" width="7" height="4" rx="1.5"/><rect x="14" y="11" width="7" height="10" rx="1.5"/><rect x="3" y="15" width="7" height="6" rx="1.5"/></svg>
+      Dashboard
+    </a>
+    <a href="data-input.html" class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
+      Data Input
+    </a>
+    <a href="scenario.html" class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Scenarios
+    </a>
+    <a href="reports.html" class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      Reports
+    </a>
+    <a href="assistant.html" class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+      AI Assistant
+      <span class="nav-badge">AI</span>
+    </a>
+    <div class="nav-section-label">Account</div>
+    <a href="settings.html" class="nav-item active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      Settings
+    </a>
+  </nav>
+  <div class="sb-footer">
+    <div class="sb-user">
+      <div class="sb-avatar">PS</div>
+      <div>
+        <div class="sb-name">Priya Sharma</div>
+        <div class="sb-role">Sustainability Analyst</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ░░░ MAIN ░░░ -->
+<main class="app-main">
+  <!-- Header -->
+  <header class="app-header">
+    <button id="mb" onclick="document.body.classList.toggle('sb-open')" aria-label="Menu">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <div class="breadcrumb">CircuLCA <span style="opacity:.4">›</span> <span>Settings</span></div>
+    <div class="header-right">
+      <button class="btn-icon" id="th">Dark</button>
+    </div>
+  </header>
+
+  <!-- Page Content -->
+  <div class="page-content">
+    <div class="page-hero">
+      <h1 class="page-title">Account &amp; <em>Settings</em></h1>
+      <p class="page-sub">Manage your profile, organisation, integrations, and platform preferences.</p>
+    </div>
+
+    <!-- Tab Nav -->
+    <nav class="settings-tabs">
+      <button class="stab active" onclick="showTab('profile',this)">Profile</button>
+      <button class="stab" onclick="showTab('org',this)">Organisation</button>
+      <button class="stab" onclick="showTab('team',this)">Team &amp; Roles</button>
+      <button class="stab" onclick="showTab('data',this)">Data &amp; Integrations</button>
+      <button class="stab" onclick="showTab('notif',this)">Notifications</button>
+      <button class="stab" onclick="showTab('appearance',this)">Appearance</button>
+    </nav>
+
+    <!-- ══════════════════ PROFILE TAB ══════════════════ -->
+    <div id="profile" class="settings-panel active">
+      <!-- Profile hero -->
+      <div class="profile-hero">
+        <div class="ph-avatar">PS</div>
+        <div class="ph-info">
+          <div class="ph-name">Priya Sharma</div>
+          <div class="ph-job">Senior Sustainability Analyst — GITAM Aluminium Plant</div>
+          <div class="ph-tags">
+            <span class="ph-tag role">Sustainability Analyst</span>
+            <span class="ph-tag org">GITAM Minerals Ltd.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Personal info -->
+      <div class="s-card">
+        <div class="s-card-title">Personal Information</div>
+        <div class="s-card-desc">Update your name, contact details and job details.</div>
+        <div class="sg-2">
+          <div class="fl-group">
+            <input type="text" id="fname" value="Priya Sharma" placeholder=" "/>
+            <label class="fl-label" for="fname">Full Name</label>
+          </div>
+          <div class="fl-group">
+            <input type="text" id="jobtitle" value="Senior Sustainability Analyst" placeholder=" "/>
+            <label class="fl-label" for="jobtitle">Job Title</label>
+          </div>
+          <div class="fl-group">
+            <input type="email" id="email" value="priya.sharma@gitam.edu" placeholder=" "/>
+            <label class="fl-label" for="email">Work Email</label>
+          </div>
+          <div class="fl-group">
+            <input type="tel" id="phone" value="+91 94830 21456" placeholder=" "/>
+            <label class="fl-label" for="phone">Phone</label>
+          </div>
+          <div class="fl-group" style="grid-column:1/-1">
+            <input type="text" id="dept" value="Environmental Sustainability" placeholder=" "/>
+            <label class="fl-label" for="dept">Department</label>
+          </div>
+        </div>
+        <button class="btn-primary" onclick="saveProfile()">Save Changes</button>
+      </div>
+
+      <!-- Security -->
+      <div class="s-card">
+        <div class="s-card-title">Security</div>
+        <div class="s-card-desc">Update your password and two-factor authentication settings.</div>
+        <div class="sg-2">
+          <div class="fl-group">
+            <input type="password" id="curpw" placeholder=" "/>
+            <label class="fl-label" for="curpw">Current Password</label>
+          </div>
+          <div class="fl-group"></div>
+          <div class="fl-group">
+            <input type="password" id="newpw" placeholder=" "/>
+            <label class="fl-label" for="newpw">New Password</label>
+          </div>
+          <div class="fl-group">
+            <input type="password" id="confpw" placeholder=" "/>
+            <label class="fl-label" for="confpw">Confirm New Password</label>
+          </div>
+        </div>
+        <div class="s-divider"></div>
+        <div class="toggle-row" style="border:none;padding-top:0;">
+          <div class="toggle-info">
+            <div class="tg-label">Two-Factor Authentication</div>
+            <div class="tg-desc">Secure your account with TOTP or SMS verification</div>
+          </div>
+          <div class="toggle-sw on" onclick="toggleSw(this)" aria-label="2FA toggle"></div>
+        </div>
+        <div style="margin-top:16px;">
+          <button class="btn-primary" onclick="updatePassword()">Update Password</button>
+        </div>
+      </div>
+
+      <!-- Danger Zone -->
+      <div class="danger-card">
+        <div class="danger-title">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          Danger Zone
+        </div>
+        <div class="danger-desc">Permanently delete your account and all associated LCA data. This action cannot be undone.</div>
+        <button class="btn-danger" onclick="deleteAccount()">Delete Account</button>
+      </div>
+    </div>
+
+    <!-- ══════════════════ ORGANISATION TAB ══════════════════ -->
+    <div id="org" class="settings-panel">
+      <div class="s-card">
+        <div class="s-card-title">Organisation Details</div>
+        <div class="s-card-desc">Configure your organisation's profile and default LCA parameters.</div>
+        <div class="sg-2">
+          <div class="fl-group">
+            <input type="text" id="orgname" value="GITAM Minerals Ltd." placeholder=" "/>
+            <label class="fl-label" for="orgname">Organisation Name</label>
+          </div>
+          <div class="fl-group">
+            <input type="text" id="industry" value="Mining &amp; Metallurgy" placeholder=" "/>
+            <label class="fl-label" for="industry">Industry Sector</label>
+          </div>
+          <div class="fl-group">
+            <input type="text" id="country" value="India" placeholder=" "/>
+            <label class="fl-label" for="country">Country / Region</label>
+          </div>
+          <div class="fl-group">
+            <input type="text" id="plantname" value="GITAM Aluminium Smelter, Vizag" placeholder=" "/>
+            <label class="fl-label" for="plantname">Primary Plant Name</label>
+          </div>
+        </div>
+        <div class="s-divider"></div>
+
+        <div class="form-section-hd">Assessment Method</div>
+        <div class="chip-group" id="method-chips">
+          <span class="chip active" onclick="toggleChip(this,'method-chips')">ReCiPe 2016</span>
+          <span class="chip" onclick="toggleChip(this,'method-chips')">IPCC 2021</span>
+          <span class="chip" onclick="toggleChip(this,'method-chips')">CML 2002</span>
+          <span class="chip" onclick="toggleChip(this,'method-chips')">TRACI 2.2</span>
+          <span class="chip" onclick="toggleChip(this,'method-chips')">EN 15804</span>
+        </div>
+
+        <div class="form-section-hd">System Boundary / Scope</div>
+        <div class="chip-group" id="scope-chips">
+          <span class="chip active" onclick="toggleChip(this,'scope-chips')">Cradle-to-Gate</span>
+          <span class="chip" onclick="toggleChip(this,'scope-chips')">Cradle-to-Grave</span>
+          <span class="chip" onclick="toggleChip(this,'scope-chips')">Cradle-to-Cradle</span>
+        </div>
+
+        <div class="form-section-hd">Functional Unit</div>
+        <div class="chip-group" id="unit-chips">
+          <span class="chip active" onclick="toggleChip(this,'unit-chips')">per kg</span>
+          <span class="chip" onclick="toggleChip(this,'unit-chips')">per tonne</span>
+          <span class="chip" onclick="toggleChip(this,'unit-chips')">per product unit</span>
+          <span class="chip" onclick="toggleChip(this,'unit-chips')">per MJ output</span>
+        </div>
+
+        <div class="form-section-hd">Background Database</div>
+        <div class="chip-group" id="db-chips">
+          <span class="chip active" onclick="toggleChip(this,'db-chips')">ecoinvent 3.9</span>
+          <span class="chip" onclick="toggleChip(this,'db-chips')">GaBi 2023</span>
+          <span class="chip" onclick="toggleChip(this,'db-chips')">ELCD 3.2</span>
+          <span class="chip" onclick="toggleChip(this,'db-chips')">US LCI</span>
+        </div>
+
+        <button class="btn-primary" onclick="showToast('Organisation settings saved')">Save Organisation Settings</button>
+      </div>
+    </div>
+
+    <!-- ══════════════════ TEAM TAB ══════════════════ -->
+    <div id="team" class="settings-panel">
+      <!-- Invite -->
+      <div class="s-card">
+        <div class="s-card-title">Invite Team Member</div>
+        <div class="s-card-desc">Add colleagues to collaborate on LCA projects and scenarios.</div>
+        <div class="invite-row">
+          <div class="fl-group">
+            <input type="email" id="inv-email" placeholder=" "/>
+            <label class="fl-label" for="inv-email">Email Address</label>
+          </div>
+          <select id="inv-role" style="padding:14px 14px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:10px;color:var(--ink);font-size:13px;font-family:Inter,sans-serif;outline:none;min-width:160px;height:52px;">
+            <option value="">Role</option>
+            <option>Admin</option>
+            <option>Decision Maker</option>
+            <option>Plant Operator</option>
+            <option>Sustainability Analyst</option>
+            <option>Consultant</option>
+            <option>Viewer</option>
+          </select>
+          <button class="btn-primary" onclick="sendInvite()" style="white-space:nowrap;height:52px;">Send Invite</button>
+        </div>
+      </div>
+
+      <!-- Team List -->
+      <div class="s-card" style="padding:0;overflow:hidden;">
+        <div style="padding:20px 24px 0;"><div class="s-card-title">Team Members</div><div class="s-card-desc" id="team-summary" style="margin-bottom:16px;">4 members · 1 pending invitation</div></div>
+        <div style="overflow-x:auto;">
+          <table class="team-table" style="min-width:600px;">
+            <thead>
+              <tr>
+                <th>Member</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Last Active</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="team-tbody">
+              <tr>
+                <td>
+                  <div class="member-cell">
+                    <div class="team-avatar" style="background:linear-gradient(135deg,#FF9A5C,#B7A6FF);">PS</div>
+                    <div>
+                      <div class="member-name">Priya Sharma <span class="you-tag">you</span></div>
+                      <div class="member-email">priya.sharma@gitam.edu</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="role-badge">Sustainability Analyst</span></td>
+                <td><span class="status-pill active">● Active</span></td>
+                <td style="font-size:12px;color:var(--mut);font-family:'DM Mono',monospace;">Now</td>
+                <td><button class="action-btn" disabled style="opacity:.4;cursor:default;">Owner</button></td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="member-cell">
+                    <div class="team-avatar" style="background:linear-gradient(135deg,#5EF2C0,#1A8F6A);">RM</div>
+                    <div>
+                      <div class="member-name">Rahul Mehta</div>
+                      <div class="member-email">rahul.m@gitam.edu</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="role-badge">Plant Operator</span></td>
+                <td><span class="status-pill active">● Active</span></td>
+                <td style="font-size:12px;color:var(--mut);font-family:'DM Mono',monospace;">2h ago</td>
+                <td><div style="display:flex;gap:6px;"><button class="action-btn" onclick="editMember(this)">Edit</button><button class="action-btn" onclick="removeMember(this)" style="border-color:rgba(255,122,122,.4);color:var(--err);">Remove</button></div></td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="member-cell">
+                    <div class="team-avatar" style="background:linear-gradient(135deg,#B7A6FF,#6B4BEE);">AS</div>
+                    <div>
+                      <div class="member-name">Dr. Ananya Singh</div>
+                      <div class="member-email">ananya.s@gitam.edu</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="role-badge">Decision Maker</span></td>
+                <td><span class="status-pill active">● Active</span></td>
+                <td style="font-size:12px;color:var(--mut);font-family:'DM Mono',monospace;">Yesterday</td>
+                <td><div style="display:flex;gap:6px;"><button class="action-btn" onclick="editMember(this)">Edit</button><button class="action-btn" onclick="removeMember(this)" style="border-color:rgba(255,122,122,.4);color:var(--err);">Remove</button></div></td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="member-cell">
+                    <div class="team-avatar" style="background:linear-gradient(135deg,#F5C842,#D2561A);">VP</div>
+                    <div>
+                      <div class="member-name">Vikram Pillai</div>
+                      <div class="member-email">vikram.p@consulting.in</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="role-badge">Consultant</span></td>
+                <td><span class="status-pill pending">◌ Pending</span></td>
+                <td style="font-size:12px;color:var(--mut);font-family:'DM Mono',monospace;">Invited 2d ago</td>
+                <td><div style="display:flex;gap:6px;"><button class="action-btn" onclick="showToast('Invitation resent')">Resend</button><button class="action-btn" onclick="removeMember(this,true)" style="border-color:rgba(255,122,122,.4);color:var(--err);">Cancel</button></div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════ DATA & INTEGRATIONS TAB ══════════════════ -->
+    <div id="data" class="settings-panel">
+      <!-- API Keys -->
+      <div class="s-card">
+        <div class="s-card-title">API Keys</div>
+        <div class="s-card-desc">Use these keys to connect external tools and automate data pipelines.</div>
+
+        <div class="s-label">Live API Key</div>
+        <div class="api-key-box">
+          <span class="api-key-val" id="api-key-display">clca_sk_live_•••••••••••••••••••••••••••••••</span>
+          <button class="btn-copy" onclick="copyKey()">Copy</button>
+          <button class="btn-copy" onclick="regenKey()" style="color:var(--cu);border-color:rgba(255,154,92,.3);">Regenerate</button>
+        </div>
+
+        <div class="s-label">Webhook Endpoint</div>
+        <div class="webhook-box">https://api.circulca.app/v1/webhook/55564d91-c47e</div>
+        <button class="btn-secondary" style="margin-bottom:0;" onclick="showToast('Webhook URL copied')">Copy Webhook URL</button>
+      </div>
+
+      <!-- Connected Sources -->
+      <div class="s-card">
+        <div class="s-card-title">Connected Data Sources</div>
+        <div class="s-card-desc">Manage integrations with ERP systems, IoT sensors, and reference databases.</div>
+        <div class="source-row">
+          <div class="source-icon">🏭</div>
+          <div class="source-info">
+            <div class="source-name">ERP / MES System</div>
+            <div class="source-detail">SAP S/4HANA, Oracle ERP, etc.</div>
+          </div>
+          <div class="source-status"><div class="dot-ind red"></div>Not connected</div>
+          <button class="btn-secondary" style="padding:8px 16px;font-size:12px;" onclick="showToast('ERP connection wizard coming soon')">Connect</button>
+        </div>
+        <div class="source-row">
+          <div class="source-icon">📡</div>
+          <div class="source-info">
+            <div class="source-name">IoT / Sensor Data</div>
+            <div class="source-detail">MQTT, OPC-UA, REST endpoints</div>
+          </div>
+          <div class="source-status"><div class="dot-ind red"></div>Not connected</div>
+          <button class="btn-secondary" style="padding:8px 16px;font-size:12px;" onclick="showToast('IoT setup guide launched')">Connect</button>
+        </div>
+        <div class="source-row">
+          <div class="source-icon">📊</div>
+          <div class="source-info">
+            <div class="source-name">Excel / CSV Upload</div>
+            <div class="source-detail">Last upload: 2026-11-20 · 847 rows</div>
+          </div>
+          <div class="source-status"><div class="dot-ind green"></div>Connected</div>
+          <button class="btn-secondary" style="padding:8px 16px;font-size:12px;border-color:var(--aq);color:var(--aq);" onclick="showToast('File manager opened')">Manage</button>
+        </div>
+        <div class="source-row">
+          <div class="source-icon">🌿</div>
+          <div class="source-info">
+            <div class="source-name">ecoinvent Database</div>
+            <div class="source-detail">Version 3.9 · System model: Allocation at point of substitution</div>
+          </div>
+          <div class="source-status"><div class="dot-ind green"></div>Connected</div>
+          <button class="btn-secondary" style="padding:8px 16px;font-size:12px;" onclick="showToast('Checking for ecoinvent updates…')">Update</button>
+        </div>
+        <div class="source-row">
+          <div class="source-icon">⚗️</div>
+          <div class="source-info">
+            <div class="source-name">GaBi Database</div>
+            <div class="source-detail">Sphera GaBi — not configured</div>
+          </div>
+          <div class="source-status"><div class="dot-ind red"></div>Not connected</div>
+          <button class="btn-secondary" style="padding:8px 16px;font-size:12px;" onclick="showToast('GaBi license key required')">Connect</button>
+        </div>
+        <div class="source-row">
+          <div class="source-icon">🏛️</div>
+          <div class="source-info">
+            <div class="source-name">Government / Public Data</div>
+            <div class="source-detail">MoEF, CPCB, IEA emission factors — partial sync</div>
+          </div>
+          <div class="source-status"><div class="dot-ind yellow"></div>Partial</div>
+          <button class="btn-secondary" style="padding:8px 16px;font-size:12px;border-color:#F5C842;color:#F5C842;" onclick="showToast('Data source configuration opened')">Configure</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════ NOTIFICATIONS TAB ══════════════════ -->
+    <div id="notif" class="settings-panel">
+      <div class="s-card">
+        <div class="s-card-title">In-Platform Notifications</div>
+        <div class="s-card-desc">Choose which events trigger alerts and updates within CircuLCA.</div>
+
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <div class="tg-label">LCA Calculation Complete</div>
+            <div class="tg-desc">Notify when a full life cycle assessment run finishes</div>
+          </div>
+          <div class="toggle-sw on" onclick="toggleSw(this)"></div>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <div class="tg-label">Scenario Analysis Ready</div>
+            <div class="tg-desc">Notify when what-if scenario results are available</div>
+          </div>
+          <div class="toggle-sw on" onclick="toggleSw(this)"></div>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <div class="tg-label">AI Recommendations</div>
+            <div class="tg-desc">Receive new optimisation suggestions from the AI engine</div>
+          </div>
+          <div class="toggle-sw on" onclick="toggleSw(this)"></div>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <div class="tg-label">Data Quality Alerts</div>
+            <div class="tg-desc">Warn when missing data or low-confidence estimates are detected</div>
+          </div>
+          <div class="toggle-sw on" onclick="toggleSw(this)"></div>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <div class="tg-label">Team Activity</div>
+            <div class="tg-desc">Updates when team members edit or comment on assessments</div>
+          </div>
+          <div class="toggle-sw" onclick="toggleSw(this)"></div>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <div class="tg-label">Weekly Sustainability Summary</div>
+            <div class="tg-desc">Auto-generated weekly digest of KPIs and circularity score</div>
+          </div>
+          <div class="toggle-sw on" onclick="toggleSw(this)"></div>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <div class="tg-label">Platform Maintenance</div>
+            <div class="tg-desc">Scheduled downtime and system update notices</div>
+          </div>
+          <div class="toggle-sw" onclick="toggleSw(this)"></div>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <div class="tg-label">Regulatory &amp; Carbon Market Updates</div>
+            <div class="tg-desc">New emission factor releases, GHG protocol updates</div>
+          </div>
+          <div class="toggle-sw" onclick="toggleSw(this)"></div>
+        </div>
+      </div>
+
+      <div class="s-card">
+        <div class="s-card-title">Email Digest Frequency</div>
+        <div class="s-card-desc">How often should CircuLCA send you email summaries?</div>
+        <div class="radio-group">
+          <div class="radio-chip"><input type="radio" name="freq" id="f1" value="realtime"/><label for="f1">Real-time</label></div>
+          <div class="radio-chip"><input type="radio" name="freq" id="f2" value="daily" checked/><label for="f2">Daily digest</label></div>
+          <div class="radio-chip"><input type="radio" name="freq" id="f3" value="weekly"/><label for="f3">Weekly digest</label></div>
+          <div class="radio-chip"><input type="radio" name="freq" id="f4" value="none"/><label for="f4">None</label></div>
+        </div>
+        <div style="margin-top:20px;">
+          <button class="btn-primary" onclick="showToast('Notification preferences saved')">Save Preferences</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════ APPEARANCE TAB ══════════════════ -->
+    <div id="appearance" class="settings-panel">
+      <!-- Theme -->
+      <div class="s-card">
+        <div class="s-card-title">Interface Theme</div>
+        <div class="s-card-desc">Choose how CircuLCA looks and feels across all sessions.</div>
+        <div class="theme-cards">
+          <div class="theme-card selected" onclick="pickTheme(this,'dark')">
+            <div class="theme-preview tc-dark">
+              <div class="tc-bar dark-line" style="width:70%;"></div>
+              <div class="tc-bar dark-line" style="width:45%;"></div>
+            </div>
+            <div class="theme-card-label">Dark</div>
+          </div>
+          <div class="theme-card" onclick="pickTheme(this,'light')">
+            <div class="theme-preview tc-light">
+              <div class="tc-bar light-line" style="width:70%;"></div>
+              <div class="tc-bar light-line" style="width:45%;"></div>
+            </div>
+            <div class="theme-card-label">Light</div>
+          </div>
+          <div class="theme-card" onclick="pickTheme(this,'system')">
+            <div class="theme-preview tc-system">
+              <div style="height:4px;border-radius:2px;width:60%;background:rgba(255,255,255,.2);margin-bottom:3px;margin-left:0;"></div>
+            </div>
+            <div class="theme-card-label">System</div>
+          </div>
+        </div>
+
+        <div class="s-divider"></div>
+
+        <div class="s-label">Accent Colour</div>
+        <div class="swatch-row">
+          <div class="swatch selected" style="background:linear-gradient(135deg,#FF9A5C,#D2561A);" onclick="pickSwatch(this,'#FF9A5C')" title="Copper (default)"></div>
+          <div class="swatch" style="background:linear-gradient(135deg,#5EF2C0,#0B8F6A);" onclick="pickSwatch(this,'#5EF2C0')" title="Aqua / Teal"></div>
+          <div class="swatch" style="background:linear-gradient(135deg,#B7A6FF,#6B4BEE);" onclick="pickSwatch(this,'#B7A6FF')" title="Violet"></div>
+          <div class="swatch" style="background:linear-gradient(135deg,#5BBCD6,#1A6FA0);" onclick="pickSwatch(this,'#5BBCD6')" title="Ocean Blue"></div>
+          <div class="swatch" style="background:linear-gradient(135deg,#F5C842,#C8871A);" onclick="pickSwatch(this,'#F5C842')" title="Amber"></div>
+        </div>
+      </div>
+
+      <!-- Layout -->
+      <div class="s-card">
+        <div class="s-card-title">Layout &amp; Density</div>
+        <div class="s-card-desc">Customise sidebar behaviour, spacing, and text size.</div>
+
+        <div class="s-label">Sidebar Mode</div>
+        <div class="option-chips-row" id="sb-mode" style="margin-bottom:20px;">
+          <button class="opt-chip selected" onclick="pickOpt(this,'sb-mode')">Expanded</button>
+          <button class="opt-chip" onclick="pickOpt(this,'sb-mode')">Collapsed Icons</button>
+          <button class="opt-chip" onclick="pickOpt(this,'sb-mode')">Auto-hide</button>
+        </div>
+
+        <div class="s-label">Content Density</div>
+        <div class="option-chips-row" id="density" style="margin-bottom:20px;">
+          <button class="opt-chip selected" onclick="pickOpt(this,'density')">Comfortable</button>
+          <button class="opt-chip" onclick="pickOpt(this,'density')">Compact</button>
+        </div>
+
+        <div class="s-label">Font Size</div>
+        <div class="option-chips-row" id="fontsize" style="margin-bottom:20px;">
+          <button class="opt-chip" onclick="pickOpt(this,'fontsize')">Small</button>
+          <button class="opt-chip selected" onclick="pickOpt(this,'fontsize')">Default</button>
+          <button class="opt-chip" onclick="pickOpt(this,'fontsize')">Large</button>
+        </div>
+
+        <div class="s-label">Chart Animations</div>
+        <div class="toggle-row" style="border:none;padding:0 0 0;">
+          <div class="toggle-info">
+            <div class="tg-label">Animate data visualisations</div>
+            <div class="tg-desc">Smoother transitions on dashboard charts and graphs</div>
+          </div>
+          <div class="toggle-sw on" onclick="toggleSw(this)"></div>
+        </div>
+
+        <div style="margin-top:24px;">
+          <button class="btn-primary" onclick="showToast('Appearance preferences saved')">Apply Changes</button>
+        </div>
+      </div>
+
+      <!-- Reset -->
+      <div class="s-card" style="display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;">
+        <div>
+          <div class="s-card-title" style="margin-bottom:4px;">Reset to Defaults</div>
+          <div style="font-size:12px;color:var(--mut);">Restore all appearance settings to CircuLCA factory defaults.</div>
+        </div>
+        <button class="btn-secondary" onclick="showToast('Appearance reset to defaults')">Reset Defaults</button>
+      </div>
+    </div>
+
+  </div><!-- /page-content -->
+</main>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <span class="toast-icon">✓</span>
+  <span id="toast-msg">Saved</span>
+</div>
+
+<script>
+/* ═══ Theme ═══ */
+var de=document.documentElement,th=document.getElementById('th');
+function setT(l){
+  de.setAttribute('data-theme',l?'light':'dark');
+  th.textContent=l?'Dark':'Light';
+  try{localStorage.setItem('circulca_theme',l?'light':'dark');}catch(e){}
+  syncThemeCards(l?'light':'dark');
+}
+function syncThemeCards(mode){
+  document.querySelectorAll('.theme-card').forEach(function(c,idx){
+    c.classList.toggle('selected',(idx===0&&mode==='dark')||(idx===1&&mode==='light'));
+  });
+}
+var savedT=null;
+try{savedT=localStorage.getItem('circulca_theme');}catch(e){}
+setT(savedT?savedT==='light':matchMedia('(prefers-color-scheme: light)').matches);
+th.onclick=function(){setT(de.getAttribute('data-theme')!=='light');};
+
+/* ═══ Hydrate User ═══ */
+(function(){
+  try{
+    var u=JSON.parse(localStorage.getItem('circulca_user')||'null');
+    if(u&&u.name){
+      document.getElementById('fname').value=u.name;
+      if(u.email)document.getElementById('email').value=u.email;
+      applyProfileUI(u.name,u.role||'Sustainability Analyst');
+    }
+  }catch(e){}
+})();
+
+function applyProfileUI(name,role){
+  var pts=name.trim().split(/\s+/);
+  var ini=(pts[0][0]+(pts[1]?pts[1][0]:'')).toUpperCase();
+  document.querySelectorAll('.sb-avatar,.ph-avatar').forEach(function(el){el.textContent=ini;});
+  document.querySelector('.sb-name').textContent=name;
+  document.querySelector('.ph-name').textContent=name;
+  if(role){
+    document.querySelector('.sb-role').textContent=role;
+    document.querySelector('.ph-tag.role').textContent=role;
+  }
+}
+
+function saveProfile(){
+  var name=document.getElementById('fname').value.trim()||'Priya Sharma';
+  var job=document.getElementById('jobtitle').value.trim()||'Senior Sustainability Analyst';
+  var email=document.getElementById('email').value.trim();
+  document.querySelector('.ph-job').textContent=job+' — GITAM Aluminium Plant';
+  var role=document.querySelector('.sb-role').textContent;
+  applyProfileUI(name,role);
+  try{localStorage.setItem('circulca_user',JSON.stringify({name:name,firstName:name.split(' ')[0],role:role,email:email}));}catch(e){}
+  showToast('Profile updated successfully');
+}
+
+function updatePassword(){
+  var n=document.getElementById('newpw').value,c=document.getElementById('confpw').value;
+  if(n.length<6){showToast('New password must be at least 6 characters');return;}
+  if(n!==c){showToast('Passwords do not match');return;}
+  document.getElementById('curpw').value='';
+  document.getElementById('newpw').value='';
+  document.getElementById('confpw').value='';
+  showToast('Password updated — please re-login');
+}
+
+function deleteAccount(){
+  if(confirm('Are you sure? This will reset demo data and cannot be undone.')){
+    try{localStorage.removeItem('circulca_user');localStorage.removeItem('circulca_lca');}catch(e){}
+    showToast('Account deletion requested — check your email');
+  }
+}
+
+/* ═══ Tabs ═══ */
+function showTab(id,btn){
+  document.querySelectorAll('.settings-panel').forEach(function(p){p.classList.remove('active');});
+  document.querySelectorAll('.stab').forEach(function(b){b.classList.remove('active');});
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+/* ═══ Toggle Switch ═══ */
+function toggleSw(el){el.classList.toggle('on');}
+
+/* ═══ Chip groups (single-select) ═══ */
+function toggleChip(el,groupId){
+  var grp=document.getElementById(groupId);
+  if(grp){
+    grp.querySelectorAll('.chip').forEach(function(c){c.classList.remove('active');});
+  }
+  el.classList.add('active');
+}
+
+/* ═══ Toast ═══ */
+var toastTimer;
+function showToast(msg){
+  var t=document.getElementById('toast');
+  document.getElementById('toast-msg').textContent=msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){t.classList.remove('show');},3200);
+}
+
+/* ═══ Copy API key ═══ */
+function copyKey(){
+  var key='clca_sk_live_a7f3d9e2b1c8h4j6k0m5n2p';
+  if(navigator.clipboard){navigator.clipboard.writeText(key);}
+  showToast('API key copied to clipboard');
+}
+
+/* ═══ Regenerate API key ═══ */
+function regenKey(){
+  if(!confirm('Regenerating will invalidate the current key. Continue?'))return;
+  var chars='abcdefghijklmnopqrstuvwxyz0123456789';
+  var newKey='clca_sk_live_';
+  for(var i=0;i<24;i++)newKey+=chars[Math.floor(Math.random()*chars.length)];
+  document.getElementById('api-key-display').textContent=
+    newKey.substring(0,16)+'•••••••••••••••••';
+  showToast('API key regenerated — save it now');
+}
+
+/* ═══ Team actions ═══ */
+function updateTeamSummary(){
+  var rows=document.querySelectorAll('#team-tbody tr').length;
+  var pend=document.querySelectorAll('#team-tbody .status-pill.pending').length;
+  var el=document.getElementById('team-summary');
+  if(el)el.textContent=rows+' member'+(rows===1?'':'s')+' · '+pend+' pending invitation'+(pend===1?'':'s');
+}
+function editMember(btn){
+  var tr=btn.closest('tr');
+  var badge=tr.querySelector('.role-badge');
+  var roles=['Admin','Decision Maker','Plant Operator','Sustainability Analyst','Consultant','Viewer'];
+  var next=roles[(roles.indexOf(badge.textContent.trim())+1)%roles.length];
+  badge.textContent=next;
+  showToast('Role updated to '+next);
+}
+function removeMember(btn,isCancel){
+  var tr=btn.closest('tr');
+  var nm=tr.querySelector('.member-name').textContent;
+  tr.remove();
+  updateTeamSummary();
+  showToast(isCancel?'Invitation cancelled for '+nm:nm+' removed from team');
+}
+
+/* ═══ Invite ═══ */
+function sendInvite(){
+  var em=document.getElementById('inv-email').value.trim();
+  var role=document.getElementById('inv-role').value;
+  if(!em||!em.includes('@')){showToast('Please enter a valid email address');return;}
+  if(!role){showToast('Please select a role');return;}
+  var base=em.split('@')[0].replace(/[._-]+/g,' ').replace(/\b\w/g,function(c){return c.toUpperCase();});
+  var ini=base.split(/\s+/).map(function(w){return w[0];}).join('').substring(0,2).toUpperCase()||'NM';
+  var esc=function(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');};
+  var tr=document.createElement('tr');
+  tr.innerHTML='<td><div class="member-cell"><div class="team-avatar" style="background:linear-gradient(135deg,#B7A6FF,#5EF2C0);">'+esc(ini)+'</div><div><div class="member-name">'+esc(base)+'</div><div class="member-email">'+esc(em)+'</div></div></div></td><td><span class="role-badge">'+esc(role)+'</span></td><td><span class="status-pill pending">◌ Pending</span></td><td style="font-size:12px;color:var(--mut);font-family:\'DM Mono\',monospace;">Just now</td><td><div style="display:flex;gap:6px;"><button class="action-btn" onclick="showToast(\'Invitation resent\')">Resend</button><button class="action-btn" onclick="removeMember(this,true)" style="border-color:rgba(255,122,122,.4);color:var(--err);">Cancel</button></div></td>';
+  document.getElementById('team-tbody').appendChild(tr);
+  updateTeamSummary();
+  document.getElementById('inv-email').value='';
+  document.getElementById('inv-role').value='';
+  showToast('Invitation sent to '+em);
+}
+
+/* ═══ Theme cards ═══ */
+function pickTheme(card,mode){
+  document.querySelectorAll('.theme-card').forEach(function(c){c.classList.remove('selected');});
+  card.classList.add('selected');
+  if(mode==='dark')setT(false);
+  else if(mode==='light')setT(true);
+  else{
+    setT(matchMedia('(prefers-color-scheme: light)').matches);
+    document.querySelectorAll('.theme-card').forEach(function(c){c.classList.remove('selected');});
+    card.classList.add('selected');
+  }
+  showToast('Theme set to '+mode.charAt(0).toUpperCase()+mode.slice(1));
+}
+
+/* ═══ Swatches ═══ */
+function pickSwatch(el,col){
+  document.querySelectorAll('.swatch').forEach(function(s){s.classList.remove('selected');});
+  el.classList.add('selected');
+  if(col)document.documentElement.style.setProperty('--cu',col);
+  showToast('Accent colour updated');
+}
+
+/* ═══ Option chips ═══ */
+function pickOpt(btn,groupId){
+  var grp=document.getElementById(groupId);
+  if(grp){
+    grp.querySelectorAll('.opt-chip').forEach(function(c){c.classList.remove('selected');});
+  }
+  btn.classList.add('selected');
+  var val=btn.textContent.trim();
+  if(groupId==='fontsize'){
+    document.body.style.fontSize=val==='Small'?'13px':val==='Large'?'16px':'14px';
+  }else if(groupId==='density'){
+    document.querySelectorAll('.s-card').forEach(function(c){c.style.padding=val==='Compact'?'18px':'28px';});
+  }
+}
+
+/* ═══ Floating label for select ═══ */
+document.querySelectorAll('.fl-group select').forEach(function(sel){
+  sel.addEventListener('change',function(){
+    var lbl=this.nextElementSibling;
+    if(lbl&&lbl.classList.contains('fl-label')){
+      lbl.style.top='8px';lbl.style.transform='none';
+      lbl.style.fontSize='10px';lbl.style.color='var(--cu)';
+      lbl.style.fontFamily="'DM Mono',monospace";
+      lbl.style.textTransform='uppercase';lbl.style.letterSpacing='.06em';
+    }
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Reports & Analytics – CircuLCA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400&family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070A12;--ink:#F5F0E8;--mut:#B3BAC8;--cu:#FF9A5C;--aq:#5EF2C0;--vi:#B7A6FF;--glass:rgba(255,255,255,.07);--line:rgba(255,255,255,.16);--dot:rgba(255,255,255,.08);--err:#FF7A7A;color-scheme:dark}
+[data-theme=light]{--bg:#F5F0E6;--ink:#1B1712;--mut:#5A5348;--cu:#D2561A;--aq:#0B8F6A;--vi:#6B4BEE;--glass:rgba(255,255,255,.68);--line:rgba(30,22,12,.18);--dot:rgba(30,22,12,.10);color-scheme:light}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:radial-gradient(ellipse 60% 50% at 12% 8%,rgba(124,104,240,.20),transparent 60%),radial-gradient(ellipse 55% 50% at 92% 92%,rgba(255,138,76,.14),transparent 60%),var(--bg);background-attachment:fixed;color:var(--ink);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;transition:color .4s}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(var(--dot) 1px,transparent 1.3px);background-size:30px 30px;-webkit-mask-image:radial-gradient(ellipse 85% 75% at 50% 40%,#000,transparent);mask-image:radial-gradient(ellipse 85% 75% at 50% 40%,#000,transparent);z-index:0}
+p{color:var(--mut);line-height:1.6}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--cu);color:#190B03}
+:focus-visible{outline:2px solid var(--aq);outline-offset:3px}
+.sidebar{position:fixed;left:0;top:0;width:260px;height:100vh;background:rgba(7,10,18,.92);backdrop-filter:blur(20px);border-right:1px solid var(--line);display:flex;flex-direction:column;z-index:100;transition:transform .3s}
+[data-theme=light] .sidebar{background:rgba(245,240,230,.92)}
+.sb-logo{display:flex;align-items:center;gap:10px;padding:24px 20px 20px;font:300 20px Outfit,sans-serif;text-decoration:none;color:var(--ink)}
+.sb-ring{width:20px;height:20px;border-radius:50%;border:3px solid var(--cu);border-right-color:var(--aq);border-bottom-color:var(--vi);flex-shrink:0;animation:rot 3s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.sb-nav{flex:1;padding:8px 12px;display:flex;flex-direction:column;gap:4px}
+.sb-item{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;font:500 13px Inter,sans-serif;color:var(--mut);transition:all .2s;border-left:2px solid transparent;text-decoration:none}
+.sb-item:hover{color:var(--ink);background:var(--glass)}
+.sb-item.active{color:var(--ink);background:linear-gradient(90deg,rgba(255,154,92,.18),transparent);border-left-color:var(--cu)}
+.sb-item svg{width:18px;height:18px;flex-shrink:0;opacity:.7}
+.sb-item.active svg{opacity:1}
+.sb-user{padding:16px 20px;border-top:1px solid var(--line);display:flex;align-items:center;gap:12px}
+.sb-av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--cu),var(--vi));display:flex;align-items:center;justify-content:center;font:300 14px Outfit,sans-serif;color:#fff;flex-shrink:0}
+.sb-name{font:300 13px Outfit,sans-serif;color:var(--ink)}
+.sb-role{font:500 10px 'DM Mono',monospace;letter-spacing:.1em;color:var(--aq);text-transform:uppercase}
+.app-main{margin-left:260px;min-height:100vh;position:relative;z-index:1}
+.app-header{position:sticky;top:0;height:64px;background:rgba(7,10,18,.7);backdrop-filter:blur(16px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 32px;z-index:50}
+[data-theme=light] .app-header{background:rgba(245,240,230,.7)}
+.breadcrumb{font:500 11px 'DM Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.breadcrumb span{color:var(--ink)}
+.hdr-right{display:flex;align-items:center;gap:12px}
+.tg{font:500 11px 'DM Mono',monospace;letter-spacing:.1em;text-transform:uppercase;background:none;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:0 14px;min-height:36px;cursor:pointer}
+.tg:hover{border-color:var(--cu)}
+.mb-btn{display:none;background:none;border:0;color:var(--ink);cursor:pointer;padding:4px}
+.page-content{padding:28px 32px}
+.card{background:var(--glass);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:20px;padding:24px 28px;box-shadow:0 20px 60px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.10);margin-bottom:20px}
+.kicker{font:500 11px 'DM Mono',monospace;letter-spacing:.18em;text-transform:uppercase;display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.kicker::before{content:"";width:6px;height:6px;border-radius:50%;display:block}
+.kicker.cu{color:var(--cu)}.kicker.cu::before{background:var(--cu);box-shadow:0 0 10px var(--cu)}
+.kicker.aq{color:var(--aq)}.kicker.aq::before{background:var(--aq);box-shadow:0 0 10px var(--aq)}
+.kicker.vi{color:var(--vi)}.kicker.vi::before{background:var(--vi);box-shadow:0 0 10px var(--vi)}
+.kicker.err{color:var(--err)}.kicker.err::before{background:var(--err)}
+h2{font:300 28px Outfit,sans-serif;letter-spacing:-.03em;color:var(--ink);margin-bottom:4px}
+h3{font:300 20px Outfit,sans-serif;letter-spacing:-.02em;color:var(--ink);margin-bottom:14px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 20px;border-radius:999px;font:500 13px Inter,sans-serif;border:0;cursor:pointer;transition:all .2s}
+.btn-primary{background:linear-gradient(180deg,#FFC48F,#FF7A3D);color:#190B03}
+.btn-ghost{background:none;border:1px solid var(--line);color:var(--mut)}
+.btn-ghost:hover{border-color:var(--cu);color:var(--ink)}
+
+/* ── Filter pills ── */
+.filter-pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.fpill{font:500 11px 'DM Mono',monospace;letter-spacing:.1em;text-transform:uppercase;padding:7px 16px;border-radius:999px;border:1px solid var(--line);cursor:pointer;color:var(--mut);transition:all .2s}
+.fpill:hover{border-color:var(--cu);color:var(--ink)}
+.fpill.active{background:var(--cu);border-color:var(--cu);color:#190B03}
+
+/* ── Impact indicators ── */
+.indicators-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
+.indicator{padding:16px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.ind-val{font:200 28px Outfit,sans-serif;line-height:1;margin-bottom:4px}
+.ind-unit{font:500 10px 'DM Mono',monospace;letter-spacing:.1em;color:var(--mut);text-transform:uppercase}
+.ind-label{font:500 10px 'DM Mono',monospace;letter-spacing:.1em;color:var(--mut);text-transform:uppercase;margin-top:6px}
+.ind-ref{font:400 10px 'DM Mono',monospace;color:rgba(179,186,200,.5);margin-top:2px;letter-spacing:.06em}
+
+/* ── Method badges ── */
+.method-badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.mbadge{font:500 10px 'DM Mono',monospace;letter-spacing:.1em;text-transform:uppercase;padding:4px 10px;border-radius:999px;border:1px solid var(--aq);color:var(--aq)}
+
+/* ── Hotspot bars ── */
+.hotspot-row{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.hs-label{font:500 11px 'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase;width:140px;flex-shrink:0;color:var(--mut)}
+.hs-bar-bg{flex:1;height:20px;border-radius:4px;background:var(--glass);border:1px solid var(--line);overflow:hidden;position:relative}
+.hs-bar{height:100%;border-radius:4px;transition:width .8s cubic-bezier(.4,0,.2,1);display:flex;align-items:center;justify-content:flex-end;padding-right:8px}
+.hs-bar span{font:500 10px 'DM Mono',monospace;color:#190B03}
+.hs-neg{background:rgba(94,242,192,.2);border:1px solid rgba(94,242,192,.4);border-radius:4px;width:0%;transition:width .8s;display:flex;align-items:center;padding-left:8px;height:100%;position:absolute;right:0;top:0}
+.hs-neg span{font:500 10px 'DM Mono',monospace;color:var(--aq);font-size:9px}
+.hs-pct{font:500 11px 'DM Mono',monospace;color:var(--mut);width:40px;text-align:right;flex-shrink:0}
+
+/* ── Callout ── */
+.callout{padding:16px 20px;border-radius:14px;border-left:3px solid var(--cu);background:rgba(255,154,92,.06);margin:16px 0}
+.callout-title{font:600 14px Inter,sans-serif;color:var(--cu);margin-bottom:6px}
+.callout p{font-size:13px}
+
+/* ── Line chart ── */
+.line-chart-wrap{margin-top:12px;overflow:hidden}
+.line-chart-wrap svg{width:100%;height:200px}
+
+/* ── Circ breakdown ── */
+.circ-two{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:8px}
+.circ-score{text-align:center;padding:16px}
+.circ-num{font:200 72px Outfit,sans-serif;line-height:1;color:var(--aq)}
+.circ-denom{font:300 24px Outfit,sans-serif;color:var(--mut)}
+.circ-label{font:500 11px 'DM Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin-top:8px}
+.circ-bar-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.circ-bar-label{font:500 10px 'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);width:140px;flex-shrink:0;font-size:9px}
+.circ-bar-bg{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.circ-bar-fill{height:100%;border-radius:3px;background:var(--aq);transition:width .6s}
+.circ-bar-pct{font:500 10px 'DM Mono',monospace;color:var(--mut);width:34px;text-align:right;flex-shrink:0}
+
+/* ── Rec cards ── */
+.rec-card{padding:14px 16px;border-radius:14px;border:1px solid var(--line);margin-bottom:10px;border-left-width:3px}
+.rec-card.high{border-left-color:var(--cu)}
+.rec-card.med{border-left-color:var(--vi)}
+.rec-priority{font:500 9px 'DM Mono',monospace;letter-spacing:.12em;text-transform:uppercase;padding:3px 8px;border-radius:999px;display:inline-flex;margin-bottom:8px}
+.rec-priority.high{background:rgba(255,154,92,.12);color:var(--cu)}
+.rec-priority.med{background:rgba(183,166,255,.12);color:var(--vi)}
+.rec-title{font:500 14px Inter,sans-serif;color:var(--ink);margin-bottom:4px}
+.rec-desc{font:400 12px Inter,sans-serif;color:var(--mut);margin-bottom:8px}
+.rec-meta{display:flex;gap:16px;flex-wrap:wrap}
+.rec-meta-item{font:500 10px 'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.rec-meta-item b{color:var(--aq)}
+
+/* ── Report cards ── */
+.report-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:14px}
+.report-card{padding:16px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line);display:flex;align-items:center;gap:14px;transition:all .2s;cursor:pointer}
+.report-card:hover{border-color:rgba(255,154,92,.4);background:rgba(255,154,92,.04)}
+.report-card.new{border-style:dashed;background:none;justify-content:center;color:var(--mut);font:500 12px 'DM Mono',monospace;letter-spacing:.1em;text-transform:uppercase}
+.report-card.new:hover{border-color:var(--cu);color:var(--cu)}
+.report-icon{width:36px;height:36px;border-radius:10px;background:var(--glass);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.report-title{font:500 13px Inter,sans-serif;color:var(--ink)}
+.report-meta{font:400 11px 'DM Mono',monospace;color:var(--mut);margin-top:2px;letter-spacing:.06em}
+.report-dl{margin-left:auto;color:var(--mut);cursor:pointer;font-size:16px;padding:4px}
+.report-dl:hover{color:var(--cu)}
+.type-badge{display:inline-block;font:500 9px 'DM Mono',monospace;letter-spacing:.1em;text-transform:uppercase;padding:2px 7px;border-radius:999px;border:1px solid var(--aq);color:var(--aq);margin-left:6px}
+
+/* ── Carbon credit ── */
+.credit-card{border-left:3px solid var(--vi)}
+.credit-num{font:200 42px Outfit,sans-serif;color:var(--vi);margin:8px 0}
+.credit-val{font:300 24px Outfit,sans-serif;color:var(--aq);margin-bottom:12px}
+.credit-bar-bg{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.credit-bar-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--vi),var(--aq));width:0%;transition:width .8s}
+
+/* ── Export dropdown ── */
+.export-wrap{position:relative;display:inline-flex}
+.export-dropdown{position:absolute;top:calc(100% + 6px);right:0;background:rgba(10,13,20,.96);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:14px;padding:8px;z-index:50;min-width:170px;display:none}
+[data-theme=light] .export-dropdown{background:rgba(255,252,246,.97)}
+.export-dropdown.show{display:block}
+.exp-item{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:8px;cursor:pointer;font:500 12px 'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);transition:all .2s}
+.exp-item:hover{background:var(--glass);color:var(--ink)}
+
+.sb-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99}
+body.sb-open .sb-overlay{display:block}
+.toast{position:fixed;bottom:24px;right:24px;z-index:210;background:var(--glass);backdrop-filter:blur(16px);border:1px solid var(--aq);border-radius:14px;padding:12px 18px;font:500 12px 'DM Mono',monospace;color:var(--aq);letter-spacing:.06em;opacity:0;transform:translateY(10px);transition:all .3s;pointer-events:none}
+.toast.show{opacity:1;transform:none}
+.cm-panel{margin-top:14px;padding:16px;border-radius:14px;background:rgba(183,166,255,.06);border:1px solid rgba(183,166,255,.25);display:none}
+.cm-panel.open{display:block}
+.cm-tiers{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+.cm-tier{padding:6px 12px;border-radius:999px;border:1px solid var(--line);font:500 11px 'DM Mono',monospace;color:var(--mut);cursor:pointer;background:none}
+.cm-tier.active{border-color:var(--vi);color:var(--vi);background:rgba(183,166,255,.12)}
+
+@media(max-width:900px){.sidebar{transform:translateX(-260px)} body.sb-open .sidebar{transform:translateX(0)} .app-main{margin-left:0} .mb-btn{display:flex} .indicators-grid{grid-template-columns:1fr 1fr} .circ-two{grid-template-columns:1fr} .report-cards{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="sb-overlay" onclick="document.body.classList.remove('sb-open')"></div>
+<aside class="sidebar">
+  <a class="sb-logo" href="dashboard.html"><span class="sb-ring"></span>CircuLCA</a>
+  <nav class="sb-nav">
+    <a class="sb-item" href="dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</a>
+    <a class="sb-item" href="data-input.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M12 11v6m-3-3h6"/></svg>Data Input</a>
+    <a class="sb-item" href="scenario.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="currentColor"/><circle cx="16" cy="12" r="2" fill="currentColor"/><circle cx="10" cy="18" r="2" fill="currentColor"/></svg>Scenario Manager</a>
+    <a class="sb-item active" href="reports.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 3v18h18"/><path d="m7 16 4-8 4 4 4-6"/></svg>Reports</a>
+    <a class="sb-item" href="assistant.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 10h.01M12 10h.01M16 10h.01"/></svg>AI Assistant</a>
+    <a class="sb-item" href="settings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Settings</a>
+  </nav>
+  <div class="sb-user"><div class="sb-av">PS</div><div><div class="sb-name">Priya Sharma</div><div class="sb-role">Analyst</div></div></div>
+</aside>
+
+<div class="app-main">
+  <header class="app-header">
+    <div style="display:flex;align-items:center;gap:14px">
+      <button class="mb-btn" id="mb" onclick="document.body.classList.toggle('sb-open')" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg></button>
+      <div class="breadcrumb">CircuLCA / <span>Reports & Analytics</span></div>
+    </div>
+    <div class="hdr-right">
+      <div class="export-wrap">
+        <button class="btn btn-ghost" onclick="document.getElementById('expDd').classList.toggle('show')">Export ▾</button>
+        <div class="export-dropdown" id="expDd">
+          <div class="exp-item" onclick="exportData('PDF')">📄 PDF Report</div>
+          <div class="exp-item" onclick="exportData('Excel')">📊 Excel Workbook</div>
+          <div class="exp-item" onclick="exportData('CSV')">📋 CSV Data</div>
+          <div class="exp-item" onclick="exportData('PowerPoint')">📑 PowerPoint</div>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="generateReport()">Generate Report</button>
+      <button class="tg" id="th">Light</button>
+    </div>
+  </header>
+
+  <div class="page-content">
+    <!-- Header -->
+    <div style="margin-bottom:20px">
+      <div class="kicker aq">Output & Analytics</div>
+      <h2>Reports &amp; Analytics</h2>
+      <p style="font-size:14px;margin-top:4px" id="repSubtitle">Full lifecycle impact results — Aluminium Plant 2024</p>
+      <div class="filter-pills">
+        <div class="fpill active" onclick="filterPill(this,'all')">All</div>
+        <div class="fpill" onclick="filterPill(this,'lca')">LCA Reports</div>
+        <div class="fpill" onclick="filterPill(this,'scenario')">Scenario Comparisons</div>
+        <div class="fpill" onclick="filterPill(this,'hotspot')">Hotspot Analysis</div>
+        <div class="fpill" onclick="filterPill(this,'trends')">Trends</div>
+      </div>
+    </div>
+
+    <!-- Section 1: Executive Summary -->
+    <div class="card rep-sec" data-cat="lca">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:16px">
+        <div>
+          <div class="kicker aq">Executive Summary</div>
+          <h3 style="margin-bottom:6px" id="repProjTitle">Aluminium Alloy — GITAM Plant, 2024</h3>
+          <div class="method-badges">
+            <span class="mbadge">ReCiPe 2016 (Midpoint H)</span>
+            <span class="mbadge">ISO 14040/44</span>
+            <span class="mbadge">ecoinvent 3.9</span>
+          </div>
+        </div>
+        <div style="font:400 12px 'DM Mono',monospace;color:var(--mut);text-align:right;letter-spacing:.06em">Reference flow: 1 kg Al alloy<br>System boundary: Cradle-to-gate</div>
+      </div>
+      <div class="indicators-grid">
+        <div class="indicator">
+          <div class="ind-label" style="color:var(--cu)">Carbon Footprint</div>
+          <div class="ind-val" style="color:var(--cu)" id="ind-co2">8.4</div>
+          <div class="ind-unit">kg CO₂e / kg</div>
+          <div class="ind-ref">GWP100 · Climate change</div>
+        </div>
+        <div class="indicator">
+          <div class="ind-label" style="color:var(--vi)">Energy Use</div>
+          <div class="ind-val" style="color:var(--vi)" id="ind-energy">14.2</div>
+          <div class="ind-unit">kWh / kg</div>
+          <div class="ind-ref">CED · Resource use</div>
+        </div>
+        <div class="indicator">
+          <div class="ind-label" style="color:#5BBCD6">Water Depletion</div>
+          <div class="ind-val" style="color:#5BBCD6" id="ind-water">3.1</div>
+          <div class="ind-unit">L / kg</div>
+          <div class="ind-ref">WDP · Water depletion</div>
+        </div>
+        <div class="indicator">
+          <div class="ind-label">Solid Waste</div>
+          <div class="ind-val" style="color:var(--mut)">0.8</div>
+          <div class="ind-unit">kg / kg</div>
+          <div class="ind-ref">Solid waste generation</div>
+        </div>
+        <div class="indicator">
+          <div class="ind-label" style="color:#FFB27A">Acidification</div>
+          <div class="ind-val" style="color:#FFB27A">0.023</div>
+          <div class="ind-unit">mol H⁺eq / kg</div>
+          <div class="ind-ref">AP · Air quality</div>
+        </div>
+        <div class="indicator">
+          <div class="ind-label" style="color:var(--err)">Human Toxicity</div>
+          <div class="ind-val" style="color:var(--err)">0.004</div>
+          <div class="ind-unit">CTUh / kg</div>
+          <div class="ind-ref">HTP · Human health</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 2: Hotspot -->
+    <div class="card rep-sec" data-cat="hotspot">
+      <div class="kicker err">Hotspot Analysis</div>
+      <h3>Where does your impact come from?</h3>
+      <p style="font-size:13px;margin-bottom:20px">CO₂ contribution by lifecycle stage — percentage of total 8.4 kg CO₂e/kg</p>
+
+      <div id="hotspots">
+        <div class="hotspot-row">
+          <div class="hs-label">Mining</div>
+          <div class="hs-bar-bg"><div class="hs-bar" style="width:0%;background:rgba(255,154,92,.5)" data-to="8"><span>8%</span></div></div>
+          <div class="hs-pct">8%</div>
+        </div>
+        <div class="hotspot-row">
+          <div class="hs-label">Processing</div>
+          <div class="hs-bar-bg"><div class="hs-bar" style="width:0%;background:var(--cu)" data-to="42"><span>42%</span></div></div>
+          <div class="hs-pct" style="color:var(--cu);font-weight:600">42%</div>
+        </div>
+        <div class="hotspot-row">
+          <div class="hs-label">Manufacturing</div>
+          <div class="hs-bar-bg"><div class="hs-bar" style="width:0%;background:rgba(255,154,92,.65)" data-to="18"><span>18%</span></div></div>
+          <div class="hs-pct">18%</div>
+        </div>
+        <div class="hotspot-row">
+          <div class="hs-label">Transport</div>
+          <div class="hs-bar-bg"><div class="hs-bar" style="width:0%;background:var(--vi)" data-to="7"><span>7%</span></div></div>
+          <div class="hs-pct">7%</div>
+        </div>
+        <div class="hotspot-row">
+          <div class="hs-label">Use Phase</div>
+          <div class="hs-bar-bg"><div class="hs-bar" style="width:0%;background:rgba(179,186,200,.5)" data-to="10"><span>10%</span></div></div>
+          <div class="hs-pct">10%</div>
+        </div>
+        <div class="hotspot-row">
+          <div class="hs-label">End-of-Life</div>
+          <div class="hs-bar-bg"><div class="hs-neg" style="width:0%" data-to="15"><span>−15% credit</span></div></div>
+          <div class="hs-pct" style="color:var(--aq)">−15%</div>
+        </div>
+      </div>
+
+      <div class="callout">
+        <div class="callout-title">⚠ Processing stage is your #1 hotspot — 42% of total CO₂</div>
+        <p style="font-size:13px">Primarily driven by grid electricity consumption during smelting. Switching to renewable electricity for processing could reduce this stage by <strong style="color:var(--aq)">38%</strong>.</p>
+        <div style="margin-top:10px"><a href="scenario.html" style="font:500 12px 'DM Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--cu)">Test in Scenario Manager →</a></div>
+      </div>
+    </div>
+
+    <!-- Section 3: Trend -->
+    <div class="card rep-sec" data-cat="trends">
+      <div class="kicker vi">Performance Trends</div>
+      <h3>12-month view — CO₂ vs Circularity Score</h3>
+      <div class="line-chart-wrap">
+        <svg id="lineChart" viewBox="0 0 700 200" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+          <!-- Grid -->
+          <line x1="60" y1="20" x2="60" y2="168" stroke="var(--line)" stroke-width="1"/>
+          <line x1="60" y1="168" x2="680" y2="168" stroke="var(--line)" stroke-width="1"/>
+          <!-- Y ticks -->
+          <line x1="56" y1="40" x2="680" y2="40" stroke="var(--line)" stroke-opacity=".35" stroke-width="1"/>
+          <line x1="56" y1="80" x2="680" y2="80" stroke="var(--line)" stroke-opacity=".35" stroke-width="1"/>
+          <line x1="56" y1="120" x2="680" y2="120" stroke="var(--line)" stroke-opacity=".35" stroke-width="1"/>
+          <!-- Y labels CO2 -->
+          <text x="50" y="43" text-anchor="end" fill="var(--mut)" font-size="10" font-family="DM Mono">10</text>
+          <text x="50" y="83" text-anchor="end" fill="var(--mut)" font-size="10" font-family="DM Mono">8</text>
+          <text x="50" y="123" text-anchor="end" fill="var(--mut)" font-size="10" font-family="DM Mono">6</text>
+          <text x="50" y="163" text-anchor="end" fill="var(--mut)" font-size="10" font-family="DM Mono">4</text>
+          <!-- CO2 line -->
+          <polyline id="co2Line" points="60,66 116,80 172,91 228,102 284,113 340,124 396,130 452,135 508,140 564,146 620,151 676,156" fill="none" stroke="var(--cu)" stroke-width="2" stroke-dasharray="1000" stroke-dashoffset="1000"/>
+          <!-- Circ line -->
+          <polyline id="circLine" points="60,133 116,124 172,120 228,116 284,112 340,108 396,104 452,100 508,96 564,92 620,88 676,84" fill="none" stroke="var(--aq)" stroke-width="2" stroke-dasharray="1000" stroke-dashoffset="1000"/>
+          <!-- Month labels -->
+          <text x="60" y="183" text-anchor="middle" fill="var(--mut)" font-size="9" font-family="DM Mono">Jan</text>
+          <text x="172" y="183" text-anchor="middle" fill="var(--mut)" font-size="9" font-family="DM Mono">Mar</text>
+          <text x="284" y="183" text-anchor="middle" fill="var(--mut)" font-size="9" font-family="DM Mono">May</text>
+          <text x="396" y="183" text-anchor="middle" fill="var(--mut)" font-size="9" font-family="DM Mono">Jul</text>
+          <text x="508" y="183" text-anchor="middle" fill="var(--mut)" font-size="9" font-family="DM Mono">Sep</text>
+          <text x="620" y="183" text-anchor="middle" fill="var(--mut)" font-size="9" font-family="DM Mono">Nov</text>
+        </svg>
+      </div>
+      <div style="display:flex;gap:24px;margin-top:8px;flex-wrap:wrap">
+        <div style="font:500 12px 'DM Mono',monospace;letter-spacing:.08em;color:var(--cu)">CO₂ reduced <strong>−17% YTD</strong> (9.8 → 8.1 kg)</div>
+        <div style="font:500 12px 'DM Mono',monospace;letter-spacing:.08em;color:var(--aq)">Circularity improved <strong>+12 pts YTD</strong> (55 → 67)</div>
+      </div>
+    </div>
+
+    <!-- Section 4: Circularity breakdown -->
+    <div class="card rep-sec" data-cat="lca">
+      <div class="kicker aq">Circularity Breakdown</div>
+      <h3>Score Decomposition &amp; Improvement Roadmap</h3>
+      <div class="circ-two">
+        <div>
+          <div class="circ-score">
+            <div><span class="circ-num" id="ind-circ">64</span><span class="circ-denom">/100</span></div>
+            <div class="circ-label">Circularity Score</div>
+            <div style="font:500 11px 'DM Mono',monospace;letter-spacing:.1em;color:var(--vi);margin-top:8px;padding:4px 12px;border-radius:999px;border:1px solid rgba(183,166,255,.35);display:inline-block">Target 2027: 80+</div>
+          </div>
+          <div style="margin-top:16px">
+            <div class="circ-bar-row"><div class="circ-bar-label">Recycled Content</div><div class="circ-bar-bg"><div class="circ-bar-fill" style="width:0%" data-to="42"></div></div><div class="circ-bar-pct">42%</div></div>
+            <div class="circ-bar-row"><div class="circ-bar-label">Recovery Rate</div><div class="circ-bar-bg"><div class="circ-bar-fill" style="width:0%" data-to="68"></div></div><div class="circ-bar-pct">68%</div></div>
+            <div class="circ-bar-row"><div class="circ-bar-label">Reuse Potential</div><div class="circ-bar-bg"><div class="circ-bar-fill" style="width:0%" data-to="31"></div></div><div class="circ-bar-pct">31%</div></div>
+            <div class="circ-bar-row"><div class="circ-bar-label">Virgin Dependence</div><div class="circ-bar-bg"><div class="circ-bar-fill" style="width:0%;background:rgba(255,122,61,.5)" data-to="58"></div></div><div class="circ-bar-pct" style="color:var(--cu)">58%↓</div></div>
+          </div>
+        </div>
+        <div>
+          <div style="font:500 12px 'DM Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin-bottom:14px">Improvement Recommendations</div>
+          <div class="rec-card high">
+            <span class="rec-priority high">HIGH priority</span>
+            <div class="rec-title">Increase secondary aluminium to 60%+</div>
+            <div class="rec-desc">Currently at 42%. Scrap availability in Andhra Pradesh region supports 60–70% with minor logistical investment.</div>
+            <div class="rec-meta">
+              <div class="rec-meta-item">CO₂ reduction: <b>−28%</b></div>
+              <div class="rec-meta-item">Circularity: <b>+17 pts</b></div>
+              <div class="rec-meta-item">Effort: <b>12–18 months</b></div>
+            </div>
+          </div>
+          <div class="rec-card high">
+            <span class="rec-priority high">HIGH priority</span>
+            <div class="rec-title">Switch smelter to renewable power purchase</div>
+            <div class="rec-desc">Processing drives 42% of CO₂. Green PPA available locally from solar & wind in region.</div>
+            <div class="rec-meta">
+              <div class="rec-meta-item">CO₂ reduction: <b>−38%</b></div>
+              <div class="rec-meta-item">Effort: <b>24–36 months</b></div>
+            </div>
+          </div>
+          <div class="rec-card med">
+            <span class="rec-priority med">MEDIUM priority</span>
+            <div class="rec-title">Optimise scrap collection logistics</div>
+            <div class="rec-desc">Switch remaining road freight to rail for 850km routes. Reduces transport CO₂ by 60%.</div>
+            <div class="rec-meta">
+              <div class="rec-meta-item">CO₂ reduction: <b>−4%</b></div>
+              <div class="rec-meta-item">Effort: <b>3–6 months</b></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 5: Saved Reports -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+        <div><div class="kicker vi">Report Archive</div><h3 style="margin-bottom:0">Saved Reports</h3></div>
+        <button class="btn btn-ghost" onclick="generateReport()">+ Generate New</button>
+      </div>
+      <div class="report-cards" id="reportCards">
+        <div class="report-card" data-rtype="lca" onclick="downloadArchiveReport('Full LCA Report — Q4 2024','PDF')">
+          <div class="report-icon">📄</div>
+          <div>
+            <div class="report-title">Full LCA Report — Q4 2024 <span class="type-badge">LCA</span></div>
+            <div class="report-meta">Dec 15, 2024 · PDF · 4.2 MB</div>
+          </div>
+          <div class="report-dl">⬇</div>
+        </div>
+        <div class="report-card" data-rtype="scenario" onclick="downloadArchiveReport('Scenario Comparison — Dec 2024','CSV')">
+          <div class="report-icon">📊</div>
+          <div>
+            <div class="report-title">Scenario Comparison — Dec 2024 <span class="type-badge">Scenario</span></div>
+            <div class="report-meta">Dec 10, 2024 · Excel · 1.8 MB</div>
+          </div>
+          <div class="report-dl">⬇</div>
+        </div>
+        <div class="report-card" data-rtype="hotspot" onclick="downloadArchiveReport('Hotspot Analysis Report','PDF')">
+          <div class="report-icon">📄</div>
+          <div>
+            <div class="report-title">Hotspot Analysis Report <span class="type-badge">Hotspot</span></div>
+            <div class="report-meta">Nov 28, 2024 · PDF · 2.9 MB</div>
+          </div>
+          <div class="report-dl">⬇</div>
+        </div>
+        <div class="report-card" data-rtype="lca" onclick="downloadArchiveReport('Circularity Assessment 2024','PDF')">
+          <div class="report-icon">📄</div>
+          <div>
+            <div class="report-title">Circularity Assessment 2024 <span class="type-badge">Circ</span></div>
+            <div class="report-meta">Nov 1, 2024 · PDF · 3.1 MB</div>
+          </div>
+          <div class="report-dl">⬇</div>
+        </div>
+        <div class="report-card new" id="newRepCard" onclick="generateReport()">+ Generate New Report</div>
+      </div>
+    </div>
+
+    <!-- Section 6: Carbon credit -->
+    <div class="card credit-card rep-sec" data-cat="scenario">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:4px">
+        <div style="font-size:24px">💰</div>
+        <div class="kicker vi" style="margin:0">Carbon Credit Potential</div>
+      </div>
+      <div class="credit-num"><span id="cmTonnes">182</span> <span style="font:300 20px Outfit,sans-serif;color:var(--mut)">tonnes CO₂ / year reducible</span></div>
+      <div class="credit-val" id="cmValue">≈ $2,730 / year <span style="font:400 14px 'DM Mono',monospace;color:var(--mut)">at $15 / tonne CO₂</span></div>
+      <div style="font:500 11px 'DM Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin-bottom:8px">Reduction potential vs baseline</div>
+      <div class="credit-bar-bg"><div class="credit-bar-fill" id="creditBar"></div></div>
+      <p style="font-size:12px;margin-top:12px">Estimates based on Combined Pathway scenario vs current baseline. Carbon credit valuation subject to market rates, eligible scope, and third-party certification (Gold Standard / VCS).</p>
+      <div style="margin-top:12px"><button type="button" onclick="toggleCarbonModal()" style="background:none;border:0;cursor:pointer;font:500 12px 'DM Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--vi)">Explore carbon markets ▾</button></div>
+      <div class="cm-panel" id="cmPanel">
+        <div style="font:500 11px 'DM Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)">Select Carbon Market Benchmark</div>
+        <div class="cm-tiers">
+          <button type="button" class="cm-tier active" onclick="setMarketRate(this,15,'Voluntary VCS')">Voluntary VCS ($15/t)</button>
+          <button type="button" class="cm-tier" onclick="setMarketRate(this,28,'Gold Standard')">Gold Standard ($28/t)</button>
+          <button type="button" class="cm-tier" onclick="setMarketRate(this,68,'EU ETS / CBAM')">EU ETS / CBAM ($68/t)</button>
+        </div>
+        <label style="display:flex;justify-content:space-between;font:500 11px 'DM Mono',monospace;color:var(--mut);margin-bottom:6px">
+          <span>Annual Reducible CO₂ Volume</span><b id="cmRangeLbl" style="color:var(--ink)">182 t/yr</b>
+        </label>
+        <input type="range" min="50" max="1000" value="182" oninput="updateCreditVol(this.value)" style="width:100%;accent-color:var(--vi)">
+      </div>
+    </div>
+
+  </div>
+</div>
+<div class="toast" id="toast">✓ Done</div>
+
+<script>
+(function(){
+  var de=document.documentElement,th=document.getElementById('th');
+  function setT(l){
+    de.setAttribute('data-theme',l?'light':'dark');
+    th.textContent=l?'Dark':'Light';
+    try{localStorage.setItem('circulca_theme',l?'light':'dark');}catch(e){}
+  }
+  var savedT=null;
+  try{savedT=localStorage.getItem('circulca_theme');}catch(e){}
+  setT(savedT?savedT==='light':matchMedia('(prefers-color-scheme: light)').matches);
+  th.onclick=function(){setT(de.getAttribute('data-theme')!=='light')};
+
+  try{
+    var u=JSON.parse(localStorage.getItem('circulca_user')||'null');
+    if(u&&u.name){
+      var pts=u.name.trim().split(/\s+/);
+      document.querySelector('.sb-av').textContent=(pts[0][0]+(pts[1]?pts[1][0]:'')).toUpperCase();
+      document.querySelector('.sb-name').textContent=u.name;
+      if(u.role)document.querySelector('.sb-role').textContent=u.role;
+    }
+    var lca=JSON.parse(localStorage.getItem('circulca_lca')||'null');
+    if(lca&&lca.co2){
+      document.getElementById('ind-co2').textContent=lca.co2;
+      document.getElementById('ind-energy').textContent=lca.energy;
+      document.getElementById('ind-water').textContent=lca.water;
+      document.getElementById('ind-circ').textContent=lca.circ;
+      if(lca.project){
+        document.getElementById('repSubtitle').textContent='Full lifecycle impact results — '+lca.project;
+        document.getElementById('repProjTitle').textContent=(lca.metal||'Aluminium')+' — '+lca.project;
+      }
+    }
+  }catch(e){}
+
+  function showToast(msg){
+    var t=document.getElementById('toast');
+    t.textContent='✓ '+msg;
+    t.classList.add('show');
+    setTimeout(function(){t.classList.remove('show');},2800);
+  }
+
+  /* Filter pills */
+  window.filterPill=function(el,cat){
+    document.querySelectorAll('.fpill').forEach(function(p){p.classList.remove('active')});
+    el.classList.add('active');
+    document.querySelectorAll('.rep-sec').forEach(function(s){
+      s.style.display=(cat==='all'||s.dataset.cat===cat)?'block':'none';
+    });
+    document.querySelectorAll('#reportCards .report-card:not(.new)').forEach(function(c){
+      c.style.display=(cat==='all'||c.dataset.rtype===cat||(cat==='trends'&&c.dataset.rtype==='lca'))?'flex':'none';
+    });
+  };
+
+  /* Real downloads */
+  function triggerDownload(filename,content,mime){
+    var blob=new Blob([content],{type:mime||'text/plain'});
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download=filename;
+    a.click();
+  }
+
+  window.exportData=function(fmt){
+    document.getElementById('expDd').classList.remove('show');
+    var co2=document.getElementById('ind-co2').textContent;
+    var eng=document.getElementById('ind-energy').textContent;
+    var wat=document.getElementById('ind-water').textContent;
+    var circ=document.getElementById('ind-circ').textContent;
+    var proj=document.getElementById('repProjTitle').textContent;
+    if(fmt==='CSV'||fmt==='Excel'){
+      var csv='Project,CO2 (kg/kg),Energy (kWh/kg),Water (L/kg),Circularity (/100)\n"'+proj.replace(/"/g,'""')+'",'+co2+','+eng+','+wat+','+circ+'\n\nStage,CO2 Share (%)\nMining,8\nProcessing,42\nManufacturing,18\nTransport,7\nUse Phase,10\nEnd-of-Life,-15\n';
+      triggerDownload('circulca-lca-report.'+(fmt==='Excel'?'xls':'csv'),csv,'text/csv');
+    }else{
+      var summary='CircuLCA Sustainability Report ('+fmt+')\n====================================\nProject: '+proj+'\nCarbon Footprint: '+co2+' kg CO2e/kg\nEnergy Use: '+eng+' kWh/kg\nWater Depletion: '+wat+' L/kg\nCircularity Score: '+circ+'/100\n\nPrimary Hotspot: Processing stage (42% of CO2)\nAI Recommendation: Combined recycled + renewable pathway (-41% CO2)\n';
+      triggerDownload('circulca-report-'+(fmt==='PowerPoint'?'deck':'summary')+'.txt',summary,'text/plain');
+    }
+    showToast('Exported '+fmt+' report');
+  };
+
+  window.downloadArchiveReport=function(title,fmt){
+    var co2=document.getElementById('ind-co2').textContent;
+    var circ=document.getElementById('ind-circ').textContent;
+    triggerDownload(title.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.txt',title+'\nFormat: '+fmt+'\nCarbon Footprint: '+co2+' kg CO2e/kg\nCircularity Score: '+circ+'/100\nMethodology: ReCiPe 2016 / ISO 14040\n','text/plain');
+    showToast('Downloaded '+title);
+  };
+
+  window.generateReport=function(){
+    var grid=document.getElementById('reportCards');
+    var anchor=document.getElementById('newRepCard');
+    var dt=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+    var proj=document.getElementById('repProjTitle').textContent.split('—')[0].trim();
+    var card=document.createElement('div');
+    card.className='report-card';
+    card.dataset.rtype='lca';
+    card.onclick=function(){downloadArchiveReport(proj+' LCA Snapshot — '+dt,'PDF');};
+    card.innerHTML='<div class="report-icon">📄</div><div><div class="report-title">'+proj+' Snapshot — '+dt+' <span class="type-badge">New</span></div><div class="report-meta">'+dt+' · PDF · 2.4 MB</div></div><div class="report-dl">⬇</div>';
+    grid.insertBefore(card,anchor);
+    showToast('Generated new LCA report');
+  };
+
+  /* Carbon credit estimator */
+  var rate=15, tierName='Voluntary VCS', vol=182;
+  function renderCredit(){
+    document.getElementById('cmTonnes').textContent=vol;
+    document.getElementById('cmRangeLbl').textContent=vol+' t/yr';
+    var total=(vol*rate).toLocaleString();
+    document.getElementById('cmValue').innerHTML='≈ $'+total+' / year <span style="font:400 14px \'DM Mono\',monospace;color:var(--mut)">at $'+rate+' / tonne ('+tierName+')</span>';
+  }
+  window.toggleCarbonModal=function(){
+    document.getElementById('cmPanel').classList.toggle('open');
+  };
+  window.setMarketRate=function(btn,r,nm){
+    document.querySelectorAll('.cm-tier').forEach(function(b){b.classList.remove('active')});
+    btn.classList.add('active');
+    rate=r;tierName=nm;renderCredit();
+  };
+  window.updateCreditVol=function(v){vol=parseInt(v,10);renderCredit();};
+
+  /* Animate on scroll */
+  function animate(){
+    document.querySelectorAll('.hs-bar[data-to]').forEach(function(b){b.style.width=b.getAttribute('data-to')+'%';});
+    document.querySelectorAll('.hs-neg[data-to]').forEach(function(b){b.style.width=b.getAttribute('data-to')+'%';});
+    document.querySelectorAll('.circ-bar-fill[data-to]').forEach(function(b){b.style.width=b.getAttribute('data-to')+'%';});
+    var cb=document.getElementById('creditBar');
+    if(cb) cb.style.width='41%';
+    var l1=document.getElementById('co2Line'),l2=document.getElementById('circLine');
+    if(l1){l1.style.transition='stroke-dashoffset 2s ease';l1.style.strokeDashoffset='0'}
+    if(l2){l2.style.transition='stroke-dashoffset 2s ease .4s';l2.style.strokeDashoffset='0'}
+  }
+  setTimeout(animate,300);
+
+  /* Export dropdown close on outside click */
+  document.addEventListener('click',function(e){
+    if(!e.target.closest('.export-wrap')) document.getElementById('expDd').classList.remove('show');
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -14,5 +15,978 @@
     <div class="loading-state">Initializing AI-Driven LCA Platform...</div>
   </div>
   <script type="module" src="/src/app.js"></script>
+=======
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CircuLCA – 3D Circular LCA Platform</title>
+<meta name="description" content="AI-driven circular life cycle assessment for aluminium and copper: footprints, a Circularity Score and what-if scenarios.">
+<meta property="og:title" content="CircuLCA – See the true cost of metal">
+<meta property="og:description" content="Turn production data into footprints, a Circularity Score and AI-guided what-if scenarios.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;700;800&family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Outfit:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+/* ─── Design tokens ──────────────────────────────────────────────────── */
+:root {
+  --bg:   #070A12;
+  --ink:  #F5F0E8;
+  --mut:  #B3BAC8;
+  --cu:   #FF9A5C;
+  --aq:   #5EF2C0;
+  --vi:   #B7A6FF;
+  --glass: rgba(255,255,255,.07);
+  --line:  rgba(255,255,255,.16);
+  --dot:   rgba(255,255,255,.08);
+  color-scheme: dark;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: env(safe-area-inset-top, 0px);
+  scrollbar-color: var(--cu) transparent;
+  scrollbar-width: thin;
+}
+*, *::before, *::after { box-sizing: border-box; }
+::selection { background: var(--cu); color: #190B03; }
+:focus-visible { outline: 2px solid var(--aq); outline-offset: 3px; }
+
+/* ─── Base ───────────────────────────────────────────────────────────── */
+body {
+  margin: 0;
+  background: radial-gradient(ellipse 60% 50% at 12% 8%,  rgba(124,104,240,.20), transparent 60%),
+              radial-gradient(ellipse 55% 50% at 92% 92%, rgba(255,138,76,.14),  transparent 60%),
+              var(--bg);
+  background-attachment: fixed;
+  color: var(--ink);
+  font-family: Inter, system-ui, sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  transition: color .4s;
+}
+body::before {
+  content: "";
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background-image: radial-gradient(var(--dot) 1px, transparent 1.3px);
+  background-size: 30px 30px;
+  -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 40%, #000, transparent);
+  mask-image:         radial-gradient(ellipse 85% 75% at 50% 40%, #000, transparent);
+}
+p  { margin: 0; color: var(--mut); line-height: 1.65; }
+a  { color: inherit; text-decoration: none; }
+
+/* ─── Three.js canvas & ambient glow ────────────────────────────────── */
+#gl   { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+#glow {
+  position: fixed; left: 0; top: 0; width: 520px; height: 520px;
+  margin: -260px 0 0 -260px; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255,138,76,.16), transparent);
+  pointer-events: none; z-index: 1; mix-blend-mode: screen;
+}
+main { position: relative; z-index: 2; }
+
+/* ─── Progress bar ───────────────────────────────────────────────────── */
+#pr {
+  position: fixed; top: 0; left: 0; height: 3px; width: 100%;
+  transform-origin: 0 50%; transform: scaleX(0);
+  background: linear-gradient(90deg, var(--cu), var(--vi), var(--aq));
+  z-index: 20;
+}
+
+/* ─── Tooltip labels (3-D overlay) ──────────────────────────────────── */
+.tl {
+  position: fixed; left: 0; top: 0; z-index: 3; pointer-events: none; opacity: 0;
+  padding: 7px 12px; border-radius: 999px;
+  background: rgba(10,13,18,.70); border: 1px solid var(--line);
+  font: 500 11px 'DM Mono', monospace; letter-spacing: .1em; text-transform: uppercase;
+  color: #fff; white-space: nowrap; transition: opacity .3s;
+}
+.tl.rc { border-color: var(--aq); color: var(--aq); }
+
+/* ─── Typography ─────────────────────────────────────────────────────── */
+h1, h2, h3 { margin: 0; letter-spacing: -.03em; text-wrap: balance; }
+h1, h2, h3, .lg, .ic, .gl b { font-family: Outfit, Inter, sans-serif !important; font-weight: 300 !important; }
+h1 { font-size: clamp(48px, 7.6vw, 108px); line-height: .93; letter-spacing: -.045em !important; font-weight: 300 !important; }
+h2 { font-size: clamp(38px, 5.2vw, 72px);  line-height: .98; letter-spacing: -.045em; font-weight: 700; max-width: 780px; }
+h3 { font-size: 25px; }
+
+/* gradient text */
+.gt {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-style: italic; font-weight: 400; font-size: 1.14em; letter-spacing: -.015em;
+  padding: 0 .08em 0 .02em;
+  background: linear-gradient(95deg, #FFE0C2, #FF9A5C 45%, #B7A6FF);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+
+/* eyebrow kicker */
+.k {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: 'DM Mono', monospace; font-weight: 500; font-size: 12px;
+  letter-spacing: .18em; text-transform: uppercase; color: var(--vi);
+  margin-bottom: 22px;
+}
+.k::before {
+  content: ""; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--vi); box-shadow: 0 0 12px var(--vi);
+}
+
+.lead { font-size: clamp(18px, 1.7vw, 22px); max-width: 520px; margin: 28px 0 38px; color: #CBD1DC; line-height: 1.6; }
+
+/* ─── Layout helpers ─────────────────────────────────────────────────── */
+.w  { max-width: 1240px; margin: 0 auto; padding: 0 28px; width: 100%; }
+.s  { min-height: 100vh; display: flex; align-items: center; padding: 120px 0; }
+.fc { display: flex; flex-direction: column; justify-content: space-between; width: 100%; }
+.row { display: flex; gap: 14px; flex-wrap: wrap; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
+
+/* ─── Nav ────────────────────────────────────────────────────────────── */
+nav {
+  position: fixed; z-index: 10;
+  top: calc(14px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 28px;
+  padding: 10px 12px 10px 24px; border-radius: 999px;
+  background: rgba(10,13,18,.55); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+  border: 1px solid var(--line); white-space: nowrap;
+  transition: background-color .4s, border-color .4s;
+}
+.lg { font-family: Outfit, sans-serif !important; font-weight: 400 !important; letter-spacing: .02em; font-size: 18px; display: flex; align-items: center; gap: 8px; }
+.lg i { width: 18px; height: 18px; border-radius: 50%; border: 3px solid var(--cu); border-right-color: var(--aq); display: block; }
+nav .ls { display: flex; gap: 22px; font-family: 'DM Mono', monospace; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--mut); }
+nav .ls a:hover { color: #fff; }
+
+/* ─── Buttons ────────────────────────────────────────────────────────── */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 48px; padding: 0 26px; border-radius: 999px;
+  font: 500 15px Inter, sans-serif;
+  background: linear-gradient(180deg, #FFC48F, #FF7A3D);
+  color: #190B03;
+  box-shadow: 0 10px 36px rgba(242,105,42,.45), inset 0 1px 0 rgba(255,255,255,.55);
+  transition: transform .2s, box-shadow .2s; border: 0; cursor: pointer;
+}
+.btn:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 18px 46px rgba(242,105,42,.6), inset 0 1px 0 rgba(255,255,255,.55); }
+.btn.g { background: var(--glass); color: var(--ink); border: 1px solid var(--line); box-shadow: none; }
+.tg {
+  font: 500 11px 'DM Mono', monospace; letter-spacing: .1em; text-transform: uppercase;
+  background: none; border: 1px solid var(--line); color: var(--ink);
+  border-radius: 999px; padding: 0 14px; min-height: 40px; cursor: pointer;
+}
+.tg:hover { border-color: var(--cu); }
+
+/* ─── Hero ───────────────────────────────────────────────────────────── */
+.hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 20px; align-items: center; }
+.fl   { position: relative; height: 560px; }
+
+/* floating glass cards */
+.gl {
+  position: absolute; padding: 16px 18px; border-radius: 20px;
+  background: var(--glass); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  border: 1px solid var(--line);
+  box-shadow: 0 30px 70px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.18);
+  font-size: 13px; color: var(--mut); width: 200px;
+  animation: fy 7s ease-in-out infinite;
+}
+.gl b { display: block; font: 400 14px Outfit, sans-serif; color: #fff; margin-bottom: 10px; }
+.gl:nth-child(2) { right: 0; top: 36%; animation-delay: -2s; }
+.gl:nth-child(3) { left: 6%; bottom: 2%; animation-delay: -4s; }
+@keyframes fy { from { transform: translateY(0) } 50% { transform: translateY(-16px) } to { transform: translateY(0) } }
+
+/* progress bars */
+.mt { height: 6px; border-radius: 3px; background: rgba(255,255,255,.14); overflow: hidden; margin-top: 8px; }
+.mt span { display: block; height: 100%; background: var(--aq); box-shadow: 0 0 10px var(--aq); border-radius: 3px; transition: width .3s; }
+.mt.o span { background: var(--cu); box-shadow: 0 0 10px var(--cu); }
+
+/* ─── Marquee ────────────────────────────────────────────────────────── */
+.mq {
+  position: absolute; left: 0; right: 0; bottom: 24px; overflow: hidden;
+  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 14px 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  mask-image:         linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+.mq div {
+  display: flex; gap: 44px; width: max-content;
+  animation: mqm 36s linear infinite;
+  font: 500 12px 'DM Mono', monospace; letter-spacing: .16em; text-transform: uppercase;
+  color: var(--mut); white-space: nowrap;
+}
+.mq i { color: var(--cu); font-style: normal; }
+@keyframes mqm { from { transform: translateX(0) } to { transform: translateX(-50%) } }
+
+/* ─── Cards ──────────────────────────────────────────────────────────── */
+.card {
+  position: relative; padding: 30px; border-radius: 26px;
+  background: var(--glass);
+  background-image: linear-gradient(150deg, rgba(255,255,255,.11), rgba(255,255,255,.02));
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  border: 1px solid var(--line);
+  box-shadow: 0 30px 70px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.16);
+  transition: transform .15s ease-out, background-color .5s, border-color .5s;
+  overflow: hidden;
+}
+.card:hover { border-color: rgba(255,154,92,.5); }
+.tilt::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background: radial-gradient(260px circle at var(--mx,50%) var(--my,0%), rgba(255,255,255,.16), transparent 60%);
+  pointer-events: none; opacity: 0; transition: opacity .3s;
+}
+.tilt:hover::after { opacity: 1; }
+
+/* ─── Material-flow grid ─────────────────────────────────────────────── */
+.flow { display: grid; grid-template-columns: repeat(6,1fr); gap: 14px; margin-top: 40px; }
+.flow .card { padding: 20px; }
+.flow small { font: 400 13px 'DM Mono', monospace; color: var(--vi); letter-spacing: .1em; }
+.flow h3 { font-size: 19px; margin: 10px 0 6px; letter-spacing: -.03em; font-weight: 700; }
+.flow p  { font-size: 13px; line-height: 1.5; }
+
+/* flow section overrides */
+#flow .k { color: var(--aq); }
+#flow .k::before { background: var(--aq); box-shadow: 0 0 12px var(--aq); }
+#flow h2 {
+  font-family: 'Instrument Serif', Georgia, serif !important; font-weight: 400 !important;
+  font-size: clamp(48px, 6.4vw, 96px); letter-spacing: -.03em; line-height: .93;
+}
+#flow h2 .gt {
+  font-family: Outfit, Inter, sans-serif !important; font-style: normal !important; font-weight: 200 !important;
+  font-size: .84em; letter-spacing: -.05em;
+  background: linear-gradient(95deg, #5EF2C0, #B7A6FF);
+  -webkit-background-clip: text; background-clip: text;
+}
+#flow .card h3 { font-family: 'DM Mono', monospace !important; text-transform: uppercase; font-size: 14px; letter-spacing: .14em; font-weight: 500; margin: 14px 0 12px; }
+#flow .card p  { font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 19px; line-height: 1.25; color: #DDE2EC; }
+
+/* ─── Bento grid ─────────────────────────────────────────────────────── */
+.bento { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; margin-top: 56px; }
+.bento .wd { grid-column: span 2; }
+.ic {
+  width: 50px; height: 50px; border-radius: 15px;
+  background: linear-gradient(180deg, #FFAA78, #F2692A);
+  display: flex; align-items: center; justify-content: center;
+  color: #190B03; font: 800 16px Outfit, sans-serif;
+  box-shadow: 0 8px 24px rgba(242,105,42,.45);
+}
+.bento .card:first-child .ic { background: linear-gradient(180deg,#D3C6FF,#7C68F0); color: #120A33; box-shadow: 0 8px 24px rgba(124,104,240,.5); }
+.bento h3 { font-size: 25px; margin: 22px 0 10px; letter-spacing: -.03em; font-weight: 700; }
+
+/* spec section overrides */
+#spec .k { color: var(--cu); }
+#spec .k::before { background: var(--cu); box-shadow: 0 0 12px var(--cu); }
+#spec h2 { text-transform: uppercase; font-weight: 800; font-size: clamp(42px,6.6vw,100px); letter-spacing: -.05em !important; line-height: .88; }
+#spec h2 .gt { font-family: Outfit, Inter, sans-serif !important; font-style: normal !important; font-weight: 800 !important; font-size: 1em; letter-spacing: -.04em; background: none !important; color: transparent; -webkit-text-stroke: 2px #FF9A5C; }
+#spec .bento h3 { font-family: 'Instrument Serif', Georgia, serif !important; font-weight: 400 !important; font-size: 36px; letter-spacing: -.01em; line-height: 1.05; }
+#spec .bento p  { font-size: 15.5px; color: #C3CAD6; }
+
+/* ─── Scenario comparison ────────────────────────────────────────────── */
+#opt h2  { text-transform: lowercase; font-weight: 500; letter-spacing: -.05em; line-height: 1; }
+#opt h2 .gt { display: block; margin-top: 10px; font-family: 'DM Mono', monospace !important; font-style: normal !important; font-weight: 500 !important; font-size: .5em; letter-spacing: -.03em; background: linear-gradient(95deg, #FFE0C2, #FF9A5C); -webkit-background-clip: text; background-clip: text; }
+#opt .card > h3 { font-family: 'DM Mono', monospace !important; text-transform: uppercase; font-size: 13px !important; letter-spacing: .14em; font-weight: 500; color: #fff; }
+#opt .sc { font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+#opt .sc h4 { font-family: 'Instrument Serif', Georgia, serif !important; font-weight: 400 !important; font-size: 25px; letter-spacing: 0; text-transform: none; }
+
+.sc { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; padding: 16px 0; border-top: 1px solid var(--line); font-size: 12px; color: var(--mut); }
+.sc h4 { grid-column: 1/-1; margin: 0; font: 600 17px Outfit, sans-serif; color: #fff; display: flex; justify-content: space-between; }
+.sc h4 em { font: 400 12px 'DM Mono', monospace; font-style: normal; color: var(--aq); }
+.cap { font-size: 13px; margin-top: 14px; }
+
+.live { padding: 6px 0 4px; }
+.live label { display: flex; justify-content: space-between; font: 500 11px 'DM Mono', monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--mut); margin-top: 16px; }
+.live label b { color: #fff; font-weight: 500; }
+.live input  { width: 100%; accent-color: #FF9A5C; margin: 10px 0 0; min-height: 24px; }
+.live .r3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; margin: 22px 0 8px; font: 500 11px 'DM Mono', monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--mut); }
+.live .mt { height: 8px; }
+
+/* ─── Chat / AI assistant ────────────────────────────────────────────── */
+#ask .k { color: var(--aq); }
+#ask .k::before { background: var(--aq); box-shadow: 0 0 12px var(--aq); }
+#ask h2 { font-family: 'Instrument Serif', Georgia, serif !important; font-style: italic !important; font-weight: 400 !important; font-size: clamp(60px, 8.6vw, 132px); letter-spacing: -.04em; line-height: .88; }
+#ask h2 .gt { display: block; font-family: Outfit, Inter, sans-serif !important; font-style: normal !important; font-weight: 200 !important; font-size: .7em; letter-spacing: -.06em; background: linear-gradient(95deg, #5EF2C0, #FFE0C2); -webkit-background-clip: text; background-clip: text; }
+#ask .b.u { font-family: 'DM Mono', monospace; font-size: 13.5px; letter-spacing: .01em; }
+#ask .b.a { font-family: Inter, sans-serif; font-size: 15.5px; }
+
+.chat { display: flex; flex-direction: column; gap: 14px; }
+.b   { max-width: 86%; padding: 14px 18px; border-radius: 20px; font-size: 15px; line-height: 1.55; opacity: 0; transform: translateY(14px); transition: opacity .6s, transform .6s; }
+.in .b { opacity: 1; transform: none; }
+.in .b:nth-child(2) { transition-delay: .5s; }
+.in .b:nth-child(3) { transition-delay: 1s; }
+.in .b:nth-child(4) { transition-delay: 1.5s; }
+.b.u { align-self: flex-end; background: linear-gradient(180deg,#FFAA78,#F2692A); color: #190B03; font-weight: 500; border-bottom-right-radius: 5px; }
+.b.a { align-self: flex-start; background: rgba(255,255,255,.10); color: #DCE4EB; border-bottom-left-radius: 5px; }
+.inp { padding: 14px 20px; border-radius: 999px; border: 1px solid var(--line); font-size: 14px; color: var(--mut); background: transparent; width: 100%; }
+
+/* ─── How it works steps ─────────────────────────────────────────────── */
+.steps { display: grid; grid-template-columns: repeat(4,1fr); gap: 18px; margin-top: 56px; }
+.steps .card { padding: 28px; }
+.steps .n { font: 200 80px Outfit, sans-serif; line-height: 1; color: transparent; -webkit-text-stroke: 1px var(--vi); }
+.steps h3  { font: 300 26px Outfit, sans-serif !important; letter-spacing: -.02em; margin: 18px 0 10px; }
+
+/* ─── CTA section ────────────────────────────────────────────────────── */
+#cta h2 { font-weight: 300 !important; font-size: clamp(54px, 9.6vw, 148px); letter-spacing: -.065em !important; line-height: .86; max-width: 1100px; margin: 0 auto 24px; }
+#cta h2 .gt { font-size: 1.06em; }
+#cta p  { font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: clamp(22px, 2.4vw, 30px); line-height: 1.3; color: #DDE2EC; }
+.cta { text-align: center; margin: 0 auto; }
+.cta p { max-width: 560px; margin: 0 auto 34px; font-size: 18px; }
+
+.fm { display: flex; gap: 10px; max-width: 560px; margin: 0 auto; flex-wrap: wrap; justify-content: center; }
+.fm input { flex: 1; min-width: 220px; min-height: 48px; border-radius: 999px; border: 1px solid var(--line); background: var(--glass); color: var(--ink); padding: 0 22px; font: 400 15px Inter, sans-serif; }
+.fm .btn  { border: 0; cursor: pointer; }
+.ok { margin-top: 16px !important; font: 500 13px 'DM Mono', monospace; color: var(--aq) !important; min-height: 20px; }
+
+/* ─── Footer ─────────────────────────────────────────────────────────── */
+.foot { display: flex; justify-content: space-between; padding: 28px 0 44px; font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--mut); }
+
+/* ─── Scroll animations ──────────────────────────────────────────────── */
+.rv { opacity: 0; transform: translateY(40px); transition: opacity .9s, transform .9s; }
+.rv.in { opacity: 1; transform: none; }
+
+/* hero entry animations */
+@keyframes up { from { opacity: 0; transform: translateY(34px) } to { opacity: 1; transform: none } }
+.hero .k    { animation: up 1.1s cubic-bezier(.2,.7,.2,1) both; }
+.hero h1    { animation: up 1.1s cubic-bezier(.2,.7,.2,1) both .12s; }
+.hero .lead { animation: up 1.1s cubic-bezier(.2,.7,.2,1) both .28s; }
+.hero .row  { animation: up 1.1s cubic-bezier(.2,.7,.2,1) both .42s; }
+
+section[data-sec]:first-of-type { position: relative; }
+
+/* ─── Loader ─────────────────────────────────────────────────────────── */
+#ld {
+  position: fixed; inset: 0; z-index: 50; background: var(--bg);
+  display: flex; flex-direction: column; gap: 22px; align-items: center; justify-content: center;
+  transition: opacity .8s, visibility .8s;
+  font: 400 13px 'DM Mono', monospace; letter-spacing: .3em; text-transform: uppercase; color: var(--mut);
+}
+#ld.x { opacity: 0; visibility: hidden; }
+#ld .sp { width: 56px; height: 56px; border-radius: 50%; border: 3px solid var(--cu); border-right-color: var(--aq); border-bottom-color: var(--vi); animation: rot 1s linear infinite; }
+@keyframes rot { to { transform: rotate(360deg) } }
+
+/* ─── Light theme ────────────────────────────────────────────────────── */
+[data-theme=light] {
+  --bg: #F5F0E6; --ink: #1B1712; --mut: #5A5348;
+  --cu: #D2561A; --aq: #0B8F6A; --vi: #6B4BEE;
+  --glass: rgba(255,255,255,.62); --line: rgba(30,22,12,.16);
+  --dot: rgba(30,22,12,.12);
+  color-scheme: light;
+}
+[data-theme=light] body {
+  background: radial-gradient(ellipse 60% 50% at 12% 8%,  rgba(124,104,240,.14), transparent 60%),
+              radial-gradient(ellipse 55% 50% at 92% 92%, rgba(255,138,76,.18),  transparent 60%),
+              var(--bg);
+  background-attachment: fixed;
+}
+[data-theme=light] .lead, [data-theme=light] #flow .card p,
+[data-theme=light] #cta p, [data-theme=light] .b.a   { color: #3B352B; }
+[data-theme=light] .sc h4, [data-theme=light] .gl b,
+[data-theme=light] .live label b, [data-theme=light] #opt .card > h3 { color: #1B1712; }
+[data-theme=light] nav { background: rgba(255,255,255,.70); }
+[data-theme=light] .card, [data-theme=light] .gl { box-shadow: 0 20px 50px rgba(60,40,20,.12), inset 0 1px 0 rgba(255,255,255,.8); }
+[data-theme=light] .card { background-image: linear-gradient(150deg, rgba(255,255,255,.96), rgba(255,255,255,.5)); border-color: rgba(30,22,12,.1); }
+[data-theme=light] .card:hover { border-color: rgba(210,86,26,.55); }
+[data-theme=light] .card p, [data-theme=light] #spec .bento p { color: #3B352B; }
+[data-theme=light] .b.a      { background: rgba(30,22,12,.07); }
+[data-theme=light] .mt       { background: rgba(30,22,12,.12); }
+[data-theme=light] .tl       { background: rgba(255,255,255,.85); color: #1B1712; }
+[data-theme=light] .tl.rc    { color: #0B8F6A; }
+[data-theme=light] .gt       { background: linear-gradient(95deg,#C8460F,#6B4BEE) !important; -webkit-background-clip: text !important; background-clip: text !important; }
+[data-theme=light] #spec h2 .gt { background: none !important; -webkit-text-stroke: 1.5px #B93C06 !important; }
+[data-theme=light] .btn.g    { background: rgba(255,255,255,.60); }
+[data-theme=light] .btn      { box-shadow: 0 10px 30px rgba(210,86,26,.35), inset 0 1px 0 rgba(255,255,255,.60); }
+[data-theme=light] .ic       { box-shadow: 0 8px 20px rgba(210,86,26,.30); }
+[data-theme=light] .gl       { background: rgba(255,255,255,.72); }
+[data-theme=light] nav .ls a:hover { color: var(--cu); }
+[data-theme=light] #glow { mix-blend-mode: multiply; background: radial-gradient(closest-side, rgba(255,138,76,.24), transparent); }
+
+/* ─── Responsive ─────────────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  nav .ls { display: none; }
+  .hero, .two { grid-template-columns: 1fr; }
+  .fl { height: 380px; }
+  .flow, .bento { grid-template-columns: 1fr 1fr; }
+  .bento .wd { grid-column: span 2; }
+  .s { padding: 110px 0 70px; }
+  .steps { grid-template-columns: 1fr 1fr; }
+  .mq { display: none; }
+}
+
+/* ─── Reduced motion ─────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .hero .k, .hero h1, .hero .lead, .hero .row, .mq div { animation: none; }
+  .gl { animation: none; }
+  .rv, .b { opacity: 1; transform: none; transition: none; }
+}
+</style>
+</head>
+<body>
+<!-- ─── Loader ───────────────────────────────────────────────────────── -->
+<div id="ld"><div class="sp"></div><span>CircuLCA</span></div>
+
+<!-- ─── Three.js canvas & ambient glow ──────────────────────────────── -->
+<canvas id="gl"></canvas>
+<div id="glow"></div>
+
+<!-- ─── Scroll-progress bar ─────────────────────────────────────────── -->
+<div id="pr"></div>
+
+<!-- ─── 3-D scenario tooltip labels ─────────────────────────────────── -->
+<div class="tl">Baseline</div>
+<div class="tl">More recycled</div>
+<div class="tl">Cleaner energy</div>
+<div class="tl rc">Combined</div>
+
+<!-- ─── Navigation ───────────────────────────────────────────────────── -->
+<nav>
+  <div class="lg"><i></i>CircuLCA</div>
+  <div class="ls">
+    <a href="#flow">Material flow</a>
+    <a href="#spec">Platform</a>
+    <a href="#opt">Optimizer</a>
+    <a href="#ask">Assistant</a>
+    <a href="login.html">Sign in</a>
+  </div>
+  <button id="th" class="tg" type="button" aria-label="Toggle light or dark theme">Light</button>
+  <a class="btn" href="#cta">Request a demo</a>
+</nav>
+
+<main>
+  <!-- ═══════════════════════════════════════════════════════════════════
+       HERO
+  ═══════════════════════════════════════════════════════════════════════ -->
+  <section class="s" data-sec>
+    <div class="w hero">
+      <div>
+        <div class="k">AI-driven circular LCA</div>
+        <h1>See the true cost of metal.&nbsp;<span class="gt">Redesign the loop.</span></h1>
+        <p class="lead">For aluminium and copper producers. Turn production data into footprints, a Circularity Score and what-if scenarios you can explore in&nbsp;3D.</p>
+        <div class="row">
+          <a class="btn" href="#cta">Request a demo</a>
+          <a class="btn g" href="#opt">Explore the optimizer</a>
+        </div>
+      </div>
+
+      <!-- floating metric cards -->
+      <div class="fl">
+        <div class="gl" style="left:4%;top:4%">
+          <b>Carbon footprint</b>kg CO₂e per scenario
+          <div class="mt o"><span style="width:72%"></span></div>
+        </div>
+        <div class="gl">
+          <b>Circularity Score</b>Recycled, recovered, reused
+          <div class="mt"><span style="width:64%"></span></div>
+        </div>
+        <div class="gl">
+          <b>AI estimate</b>Missing water data filled in
+          <div class="mt"><span style="width:80%"></span></div>
+          <div style="margin-top:6px">Confidence level shown</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- scrolling method marquee -->
+    <div class="mq" aria-hidden="true"><div>
+      <span>ReCiPe</span><i>/</i><span>IPCC</span><i>/</i><span>CML</span><i>/</i>
+      <span>TRACI</span><i>/</i><span>ISO</span><i>/</i><span>GHG Protocol</span><i>/</i>
+      <span>ecoinvent</span><i>/</i><span>GaBi</span><i>/</i>
+      <span>ReCiPe</span><i>/</i><span>IPCC</span><i>/</i><span>CML</span><i>/</i>
+      <span>TRACI</span><i>/</i><span>ISO</span><i>/</i><span>GHG Protocol</span><i>/</i>
+      <span>ecoinvent</span><i>/</i><span>GaBi</span><i>/</i>
+    </div></div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       MATERIAL FLOW
+  ═══════════════════════════════════════════════════════════════════════ -->
+  <section class="s" id="flow" data-sec>
+    <div class="w fc" style="min-height:calc(100vh - 240px)">
+      <div class="rv">
+        <div class="k">Material-flow dashboard</div>
+        <h2>Follow every kilo from mine to <span class="gt">second life.</span></h2>
+      </div>
+      <div class="flow rv">
+        <div class="card tilt"><small>01</small><h3>Mining</h3><p>Ore extraction</p></div>
+        <div class="card tilt"><small>02</small><h3>Processing</h3><p>Smelting and refining</p></div>
+        <div class="card tilt"><small>03</small><h3>Manufacturing</h3><p>Forming and fabrication</p></div>
+        <div class="card tilt"><small>04</small><h3>Use</h3><p>In-service life</p></div>
+        <div class="card tilt"><small>05</small><h3>Collection</h3><p>Scrap recovery</p></div>
+        <div class="card tilt"><small>06</small><h3>Recycling</h3><p>Back into processing</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       PLATFORM FEATURES
+  ═══════════════════════════════════════════════════════════════════════ -->
+  <section class="s" id="spec" data-sec>
+    <div class="w">
+      <div class="rv">
+        <div class="k">The platform</div>
+        <h2>More than a <span class="gt">footprint calculator.</span></h2>
+      </div>
+      <div class="bento rv">
+        <div class="card tilt wd">
+          <div class="ic">AI</div>
+          <h3>Gap-filling with confidence</h3>
+          <p>ML models estimate missing production data and attach a confidence level to every estimate.</p>
+        </div>
+        <div class="card tilt">
+          <div class="ic">CO₂</div>
+          <h3>Core indicators</h3>
+          <p>CO₂, energy, water and waste in one view, with hotspots flagged.</p>
+        </div>
+        <div class="card tilt">
+          <div class="ic">C</div>
+          <h3>Circularity Score</h3>
+          <p>Recycled content, recovery, reuse potential and virgin dependence.</p>
+        </div>
+        <div class="card tilt wd">
+          <div class="ic">?</div>
+          <h3>What-If Circularity Optimizer</h3>
+          <p>Test recycled content, energy source, recovery and transport. Compare impact, estimated cost, resources and circularity.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       WHAT-IF OPTIMIZER
+  ═══════════════════════════════════════════════════════════════════════ -->
+  <section class="s" id="opt" data-sec>
+    <div class="w two">
+      <!-- interactive sliders card -->
+      <div class="card rv">
+        <div class="k">What-if optimizer</div>
+        <h3 style="font-size:30px;margin-bottom:16px">Scenario comparison</h3>
+
+        <div class="live">
+          <label>Recycled content <b id="rvv">40%</b></label>
+          <input id="ri" type="range" min="0" max="100" value="40" aria-label="Recycled content percent">
+          <label>Renewable energy <b id="evv">30%</b></label>
+          <input id="ei" type="range" min="0" max="100" value="30" aria-label="Renewable energy percent">
+          <div class="r3">
+            <div>Impact<div class="mt o"><span id="mi"></span></div></div>
+            <div>Cost<div class="mt o"><span id="mc"></span></div></div>
+            <div>Circularity<div class="mt"><span id="mk"></span></div></div>
+          </div>
+        </div>
+
+        <!-- scenario comparison rows -->
+        <div class="sc">
+          <h4>Baseline</h4>
+          <div>Impact<div class="mt o"><span style="width:90%"></span></div></div>
+          <div>Cost<div class="mt o"><span style="width:60%"></span></div></div>
+          <div>Circularity<div class="mt"><span style="width:25%"></span></div></div>
+        </div>
+        <div class="sc">
+          <h4>More recycled content</h4>
+          <div>Impact<div class="mt o"><span style="width:62%"></span></div></div>
+          <div>Cost<div class="mt o"><span style="width:55%"></span></div></div>
+          <div>Circularity<div class="mt"><span style="width:60%"></span></div></div>
+        </div>
+        <div class="sc">
+          <h4>Cleaner energy</h4>
+          <div>Impact<div class="mt o"><span style="width:55%"></span></div></div>
+          <div>Cost<div class="mt o"><span style="width:68%"></span></div></div>
+          <div>Circularity<div class="mt"><span style="width:35%"></span></div></div>
+        </div>
+        <div class="sc">
+          <h4>Combined pathway <em>Recommended</em></h4>
+          <div>Impact<div class="mt o"><span style="width:34%"></span></div></div>
+          <div>Cost<div class="mt o"><span style="width:52%"></span></div></div>
+          <div>Circularity<div class="mt"><span style="width:82%"></span></div></div>
+        </div>
+
+        <p class="cap">Illustrative preview. In 3D, each tower is a scenario and its height is relative impact.</p>
+      </div>
+
+      <div class="rv">
+        <h2>Try it in 3D. <span class="gt">Not on the plant.</span></h2>
+        <p class="lead" style="margin-bottom:0">Change one lever or several. The AI compares scenarios and recommends the most suitable one.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       AI ASSISTANT
+  ═══════════════════════════════════════════════════════════════════════ -->
+  <section class="s" id="ask" data-sec>
+    <div class="w two">
+      <div class="rv">
+        <div class="k">AI LCA Assistant</div>
+        <h2>Just ask <span class="gt">your data.</span></h2>
+      </div>
+      <div class="card chat rv">
+        <div class="b u">Why is my carbon footprint high?</div>
+        <div class="b a">The largest contributor is processing. I can show the hotspot and rank the levers that would reduce it.</div>
+        <div class="b u">What happens if I use 60% recycled aluminium?</div>
+        <div class="b a">I will run it against your baseline and compare impact, cost, resources and circularity side by side.</div>
+        <div class="inp" role="textbox" aria-label="Ask about your results">Ask about your results…</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       HOW IT WORKS
+  ═══════════════════════════════════════════════════════════════════════ -->
+  <section class="s" id="steps" data-sec>
+    <div class="w">
+      <div class="rv">
+        <div class="k">How it works</div>
+        <h2>Four steps to a <span class="gt">decision.</span></h2>
+      </div>
+      <div class="steps rv">
+        <div class="card tilt"><div class="n">01</div><h3>Collect</h3><p>Material, energy, transport, processing, water, waste and end-of-life.</p></div>
+        <div class="card tilt"><div class="n">02</div><h3>Estimate</h3><p>AI fills the gaps and shows its confidence.</p></div>
+        <div class="card tilt"><div class="n">03</div><h3>Calculate</h3><p>Indicators and a Circularity Score for today's process.</p></div>
+        <div class="card tilt"><div class="n">04</div><h3>Optimize</h3><p>Compare scenarios and act on the best pathway.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       CTA
+  ═══════════════════════════════════════════════════════════════════════ -->
+  <section class="s" id="cta" data-sec>
+    <div class="w cta rv">
+      <h2>Build a loop that <span class="gt">closes.</span></h2>
+      <p>See circular LCA and AI-guided scenarios running on your aluminium or copper operation.</p>
+      <form id="dm" class="fm">
+        <input type="email" required placeholder="you@company.com" aria-label="Work email">
+        <button class="btn" type="submit">Request a demo</button>
+      </form>
+      <p id="ok" class="ok" role="status"></p>
+      <div class="foot">
+        <span>CircuLCA</span>
+        <span>AI-driven circular LCA &amp; optimization</span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ─── Three.js (CDN with inline fallback flag) ─────────────────────── -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"
+        crossorigin="anonymous"
+        onerror="window.__THREE_FAILED=true"></script>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ── Reduced-motion preference ──────────────────────────────────── */
+  var RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ── Ambient pointer glow ───────────────────────────────────────── */
+  var cv   = document.getElementById('gl');
+  var glow = document.getElementById('glow');
+  var mx = 0, my = 0;
+  addEventListener('pointermove', function (e) {
+    mx = e.clientX / innerWidth  - .5;
+    my = e.clientY / innerHeight - .5;
+    glow.style.transform = 'translate(' + e.clientX + 'px,' + e.clientY + 'px)';
+  });
+
+  /* ── Tilt-on-hover cards ────────────────────────────────────────── */
+  document.querySelectorAll('.tilt').forEach(function (el) {
+    el.addEventListener('pointermove', function (e) {
+      var r = el.getBoundingClientRect();
+      var x = (e.clientX - r.left) / r.width;
+      var y = (e.clientY - r.top)  / r.height;
+      el.style.transform = 'perspective(900px) rotateY(' + ((x - .5) * 14) + 'deg) rotateX(' + ((.5 - y) * 14) + 'deg) translateZ(12px)';
+      el.style.setProperty('--mx', x * 100 + '%');
+      el.style.setProperty('--my', y * 100 + '%');
+    });
+    el.addEventListener('pointerleave', function () { el.style.transform = ''; });
+  });
+
+  /* ── Scroll-reveal ──────────────────────────────────────────────── */
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) e.target.classList.add('in'); });
+  }, { threshold: .2 });
+  document.querySelectorAll('.rv').forEach(function (e) { io.observe(e); });
+
+  /* ── Scroll-progress bar ────────────────────────────────────────── */
+  var pr = document.getElementById('pr');
+  function prog() {
+    var h = document.documentElement.scrollHeight - innerHeight;
+    pr.style.transform = 'scaleX(' + (h > 0 ? scrollY / h : 0) + ')';
+  }
+  addEventListener('scroll', prog, { passive: true });
+  prog();
+
+  /* ── Magnetic buttons ───────────────────────────────────────────── */
+  document.querySelectorAll('.btn').forEach(function (b) {
+    b.addEventListener('pointermove', function (e) {
+      var r = b.getBoundingClientRect();
+      b.style.transform = 'translate(' + ((e.clientX - r.left - r.width  / 2) * .2) + 'px,'
+                                       + ((e.clientY - r.top  - r.height / 2) * .3) + 'px)';
+    });
+    b.addEventListener('pointerleave', function () { b.style.transform = ''; });
+  });
+
+  /* ── Scenario optimizer sliders ─────────────────────────────────── */
+  var ri = document.getElementById('ri');
+  var ei = document.getElementById('ei');
+  function live() {
+    var r = +ri.value, e = +ei.value;
+    document.getElementById('rvv').textContent = r + '%';
+    document.getElementById('evv').textContent = e + '%';
+    document.getElementById('mi').style.width = Math.max(12, Math.round(100 - r * .5  - e * .32)) + '%';
+    document.getElementById('mc').style.width = Math.round(Math.min(92, Math.max(30, 64 - r * .14 + e * .10))) + '%';
+    document.getElementById('mk').style.width = Math.round(Math.min(98, 18 + r * .72 + e * .08)) + '%';
+  }
+  ri.addEventListener('input', live);
+  ei.addEventListener('input', live);
+  live();
+
+  /* ── Light / dark theme toggle ──────────────────────────────────── */
+  var tls = [].slice.call(document.querySelectorAll('.tl'));
+  var th  = document.getElementById('th');
+  var de  = document.documentElement;
+  function setT(light) {
+    de.setAttribute('data-theme', light ? 'light' : 'dark');
+    th.textContent = light ? 'Dark' : 'Light';
+    try { localStorage.setItem('circulca_theme', light ? 'light' : 'dark'); } catch (e) {}
+  }
+  var savedT = null;
+  try { savedT = localStorage.getItem('circulca_theme'); } catch (e) {}
+  setT(savedT ? savedT === 'light' : matchMedia('(prefers-color-scheme: light)').matches);
+  th.addEventListener('click', function () { setT(de.getAttribute('data-theme') !== 'light'); });
+
+  /* ── Demo form ──────────────────────────────────────────────────── */
+  var fm = document.getElementById('dm');
+  fm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    document.getElementById('ok').textContent = 'Thank you. We will be in touch soon.';
+    fm.reset();
+  });
+
+  /* ── Loader hide ────────────────────────────────────────────────── */
+  var ld = document.getElementById('ld');
+  function hideL() { ld.classList.add('x'); }
+  addEventListener('load', function () { setTimeout(hideL, 700); });
+  setTimeout(hideL, 3500);
+
+  /* ════════════════════════════════════════════════════════════════
+     THREE.JS 3-D SCENE
+  ════════════════════════════════════════════════════════════════ */
+  if (typeof THREE === 'undefined') return;
+
+  /* renderer */
+  var rd;
+  try {
+    rd = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
+  } catch (err) { return; }
+  rd.setPixelRatio(Math.min(devicePixelRatio, 2));
+  rd.toneMapping        = THREE.ACESFilmicToneMapping;
+  rd.toneMappingExposure = 1.15;
+
+  /* scene & camera */
+  var sc  = new THREE.Scene();
+  var cam = new THREE.PerspectiveCamera(40, 1, .1, 100);
+  cam.position.set(0, .4, 13);
+
+  /* ── Environment maps (canvas-painted, one dark / one light) ───── */
+  function makeEnv(stops, blobs) {
+    var c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    var g = c.getContext('2d');
+    var gr = g.createLinearGradient(0, 0, 0, 256);
+    stops.forEach(function (s) { gr.addColorStop(s[0], s[1]); });
+    g.fillStyle = gr; g.fillRect(0, 0, 512, 256);
+    blobs.forEach(function (b) { g.fillStyle = b[0]; g.fillRect(b[1], b[2], b[3], b[4]); });
+    var tx = new THREE.CanvasTexture(c);
+    tx.mapping = THREE.EquirectangularReflectionMapping;
+    return pm.fromEquirectangular(tx).texture;
+  }
+  var pm  = new THREE.PMREMGenerator(rd);
+  var envD = makeEnv(
+    [[0,'#2a3a4a'],[.5,'#0c1118'],[1,'#1a0f08']],
+    [['#fff',50,36,150,54],['#fff',330,20,90,40],['#ffb27a',250,90,70,90],['#b7a6ff',440,100,36,100]]
+  );
+  var envL = makeEnv(
+    [[0,'#ffffff'],[.55,'#d9cfc0'],[1,'#7d6a55']],
+    [['#fff',40,30,170,60],['#fff',320,20,120,50],['#ffd2b0',250,95,70,80],['#d6ccff',440,100,40,90]]
+  );
+  sc.environment = envD;
+
+  /* ── Lighting ───────────────────────────────────────────────────── */
+  var dl = new THREE.DirectionalLight(0xffe2c8, 1.2);
+  dl.position.set(4, 6, 6);
+  sc.add(dl);
+
+  /* ── Ingot geometry ─────────────────────────────────────────────── */
+  var sh2 = new THREE.Shape();
+  sh2.moveTo(-1.2, 0); sh2.lineTo(1.2, 0); sh2.lineTo(.9, .7); sh2.lineTo(-.9, .7); sh2.closePath();
+  var ge = new THREE.ExtrudeGeometry(sh2, { depth: 1.1, bevelEnabled: true, bevelThickness: .07, bevelSize: .07, bevelSegments: 4 });
+  ge.center();
+
+  var mAl = new THREE.MeshStandardMaterial({ color: 0xe3e9ee, metalness: 1, roughness: .20 });
+  var mCu = new THREE.MeshStandardMaterial({ color: 0xd9703f, metalness: 1, roughness: .27 });
+
+  /* ── Groups ─────────────────────────────────────────────────────── */
+  var outer = new THREE.Group(), inner = new THREE.Group();
+  outer.add(inner); sc.add(outer);
+
+  /* ── Ingot layout presets ───────────────────────────────────────── */
+  var N = 14;
+  var rows = [5, 4, 3, 2];
+  var A = [], B = [], C = [], ms = [], i, a;
+
+  rows.forEach(function (n, r) {
+    for (var k = 0; k < n; k++) {
+      A.push([(k - (n - 1) / 2) * 2.1,  r * .6 - .9,  0, 0]);
+      C.push([(r - 1.5) * 2.8,           k * .6 - 1.2, 0, 0]);
+    }
+  });
+  for (i = 0; i < N; i++) {
+    a = i / N * Math.PI * 2;
+    B.push([Math.cos(a) * 4.6, 0, Math.sin(a) * 4.6, -a + Math.PI / 2]);
+  }
+
+  /* create meshes */
+  for (i = 0; i < N; i++) {
+    var m = new THREE.Mesh(ge, i % 3 === 1 ? mCu : mAl);
+    m.scale.setScalar(.8);
+    m.position.set(A[i][0], A[i][1] - 8, A[i][2]);
+    inner.add(m); ms.push(m);
+  }
+
+  /* ── Orbit rings ────────────────────────────────────────────────── */
+  function ring(r, col, sp, tilt) {
+    var p = new THREE.Group(); p.rotation.x = tilt;
+    var t = new THREE.Mesh(
+      new THREE.TorusGeometry(r, .014, 8, 200),
+      new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .55 })
+    );
+    t.rotation.x = Math.PI / 2; p.add(t);
+    var d  = new THREE.Mesh(new THREE.SphereGeometry(.1, 16, 16), new THREE.MeshBasicMaterial({ color: col }));
+    var pv = new THREE.Group(); d.position.x = r; pv.add(d); p.add(pv);
+    p.userData = { pv: pv, sp: sp }; inner.add(p); return p;
+  }
+  var rg = [ring(5.8, 0x4df0c0, .50, .00), ring(7.0, 0xb7a6ff, -.35, .25)];
+
+  /* ── Particle field ─────────────────────────────────────────────── */
+  var pn = 1100, pa = new Float32Array(pn * 3), pc = new Float32Array(pn * 3);
+  var col3 = new THREE.Color();
+  for (i = 0; i < pn; i++) {
+    var rr = 6 + Math.random() * 16;
+    var th2 = Math.random() * 6.283;
+    var ph  = Math.acos(2 * Math.random() - 1);
+    pa[i*3]   = rr * Math.sin(ph) * Math.cos(th2);
+    pa[i*3+1] = (rr * Math.cos(ph)) * .8;
+    pa[i*3+2] = rr * Math.sin(ph) * Math.sin(th2) - 4;
+    col3.set([0xff9a5c, 0x5ef2c0, 0xb7a6ff][Math.floor(Math.random() * 3)]);
+    pc[i*3] = col3.r; pc[i*3+1] = col3.g; pc[i*3+2] = col3.b;
+  }
+  var pg = new THREE.BufferGeometry();
+  pg.setAttribute('position', new THREE.BufferAttribute(pa, 3));
+  pg.setAttribute('color',    new THREE.BufferAttribute(pc, 3));
+  var pts = new THREE.Points(pg, new THREE.PointsMaterial({
+    size: .05, vertexColors: true, transparent: true, opacity: .8,
+    blending: THREE.AdditiveBlending, depthWrite: false
+  }));
+  sc.add(pts);
+
+  /* ── Per-section animation states ──────────────────────────────── */
+  var S = [
+    { l: A, x:  3.3, z:  0,  s: 1.15, t: .2,  sp: .35 },
+    { l: B, x:  0,   z: -1,  s: 1,    t: .5,  sp: .18 },
+    { l: B, x:  0,   z: -8,  s: 1.3,  t: .9,  sp: .12 },
+    { l: C, x:  3.4, z:  0,  s: 1,    t: .12, sp: 0   },
+    { l: A, x: -3.6, z:  0,  s: .95,  t: .2,  sp: .3  },
+    { l: C, x:  3.4, z: -2,  s: .9,   t: .25, sp: .1  },
+    { l: B, x:  0,   z: -3,  s: .9,   t: .6,  sp: .2  }
+  ];
+
+  /* ── Section midpoint Y-positions ───────────────────────────────── */
+  var secs = [].slice.call(document.querySelectorAll('[data-sec]'));
+  var ys = [];
+  function size() {
+    rd.setSize(innerWidth, innerHeight, false);
+    cam.aspect = innerWidth / innerHeight;
+    cam.updateProjectionMatrix();
+    ys = secs.map(function (e) { return e.offsetTop + e.offsetHeight / 2; });
+  }
+  size();
+  addEventListener('resize', size);
+  addEventListener('load',   size);
+
+  /* ── Animation loop ─────────────────────────────────────────────── */
+  var spin = 0, last = 0;
+
+  function frame(ts) {
+    var dt = Math.min((ts - last) / 1000, .05); last = ts;
+
+    /* which section are we between? */
+    var y = scrollY + innerHeight / 2;
+    var j = 0;
+    while (j < ys.length - 1 && y > ys[j + 1]) j++;
+
+    var k2 = Math.min(j + 1, S.length - 1);
+    var f  = (y - ys[j]) / ((ys[k2] - ys[j]) || 1);
+    f = Math.max(0, Math.min(1, f));
+    f = f * f * (3 - 2 * f);  /* smoothstep */
+
+    var p   = S[j], q = S[k2];
+    var L   = function (u, v) { return u + (v - u) * f; };
+    var mob = innerWidth < 900;
+    var d   = RM ? 1 : .07;
+
+    /* camera group position */
+    var tx2 = mob ? 0 : L(p.x, q.x);
+    var tz  = L(p.z, q.z) - (mob ? 3 : 0);
+    var ts2 = L(p.s, q.s) * (mob ? .7 : 1);
+    outer.position.x += (tx2 - outer.position.x) * d * .8;
+    outer.position.z += (tz  - outer.position.z) * d * .8;
+    var sc2 = outer.scale.x + (ts2 - outer.scale.x) * d;
+    outer.scale.setScalar(sc2);
+
+    /* ingot positions */
+    for (var n = 0; n < N; n++) {
+      var u = p.l[n], v = q.l[n], m2 = ms[n];
+      m2.position.x += (L(u[0], v[0]) - m2.position.x) * d;
+      m2.position.y += (L(u[1], v[1]) - m2.position.y) * d;
+      m2.position.z += (L(u[2], v[2]) - m2.position.z) * d;
+      m2.rotation.y += (L(u[3], v[3]) - m2.rotation.y) * d;
+    }
+
+    /* spin & tilt */
+    if (!RM) spin += dt * L(p.sp, q.sp);
+    inner.rotation.y  = spin + mx * .5;
+    inner.rotation.x += (L(p.t, q.t) + my * .25 - inner.rotation.x) * d;
+
+    /* orbit ring dots */
+    rg.forEach(function (r) { r.userData.pv.rotation.y += RM ? 0 : dt * r.userData.sp; });
+
+    /* particle drift */
+    pts.rotation.y    = RM ? 0 : ts * .00002;
+    pts.position.y    = scrollY * .0008;
+
+    /* camera parallax */
+    cam.position.x += (mx * 1.2 - cam.position.x) * .04;
+    cam.lookAt(0, 0, 0);
+
+    /* 3-D tooltip positions (only visible during spec section #3) */
+    var sh3 = j === 3 ? 1 - f : (j === 2 ? f : 0);
+    outer.updateMatrixWorld(true);
+    for (var c2 = 0; c2 < 4; c2++) {
+      var v3 = new THREE.Vector3((c2 - 1.5) * 2.8, rows[c2] * .6 - .75, 0);
+      inner.localToWorld(v3); v3.project(cam);
+      tls[c2].style.opacity   = sh3 > .15 ? sh3 : 0;
+      tls[c2].style.transform = 'translate(' + ((v3.x * .5 + .5) * innerWidth) + 'px,'
+                               + ((-v3.y * .5 + .5) * innerHeight - 30) + 'px) translateX(-50%)';
+    }
+
+    /* env / exposure by theme */
+    var lt = de.getAttribute('data-theme') === 'light';
+    sc.environment        = lt ? envL : envD;
+    rd.toneMappingExposure = lt ? 1 : 1.15;
+    pts.visible            = !lt;
+
+    rd.render(sc, cam);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}());
+</script>
+>>>>>>> origin/dev
 </body>
 </html>

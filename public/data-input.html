@@ -1,0 +1,966 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Data Input – CircuLCA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400&family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070A12;--ink:#F5F0E8;--mut:#B3BAC8;--cu:#FF9A5C;--aq:#5EF2C0;--vi:#B7A6FF;--glass:rgba(255,255,255,.07);--line:rgba(255,255,255,.16);--dot:rgba(255,255,255,.08);--err:#FF7A7A;color-scheme:dark}
+[data-theme=light]{--bg:#F5F0E6;--ink:#1B1712;--mut:#5A5348;--cu:#D2561A;--aq:#0B8F6A;--vi:#6B4BEE;--glass:rgba(255,255,255,.68);--line:rgba(30,22,12,.18);--dot:rgba(30,22,12,.10);--err:#C62828;color-scheme:light}
+*{box-sizing:border-box;margin:0;padding:0}
+html{height:100%}
+body{min-height:100%;background:radial-gradient(ellipse 60% 50% at 12% 8%,rgba(124,104,240,.20),transparent 60%),radial-gradient(ellipse 55% 50% at 92% 92%,rgba(255,138,76,.14),transparent 60%),var(--bg);background-attachment:fixed;color:var(--ink);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;transition:color .4s,background-color .4s}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(var(--dot) 1px,transparent 1.3px);background-size:30px 30px;-webkit-mask-image:radial-gradient(ellipse 85% 75% at 50% 40%,#000,transparent);mask-image:radial-gradient(ellipse 85% 75% at 50% 40%,#000,transparent);z-index:0}
+p{color:var(--mut);line-height:1.6}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--cu);color:#190B03}
+:focus-visible{outline:2px solid var(--aq);outline-offset:3px}
+
+/* ── Sidebar ── */
+.sidebar{position:fixed;left:0;top:0;width:260px;height:100vh;background:rgba(7,10,18,.92);backdrop-filter:blur(20px);border-right:1px solid var(--line);display:flex;flex-direction:column;z-index:100;transition:transform .3s}
+[data-theme=light] .sidebar{background:rgba(245,240,230,.92)}
+.sb-logo{display:flex;align-items:center;gap:10px;padding:24px 20px 20px;font:300 20px Outfit,sans-serif;letter-spacing:.02em;text-decoration:none;color:var(--ink)}
+.sb-ring{width:20px;height:20px;border-radius:50%;border:3px solid var(--cu);border-right-color:var(--aq);border-bottom-color:var(--vi);flex-shrink:0;animation:rot 3s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.sb-nav{flex:1;padding:8px 12px;display:flex;flex-direction:column;gap:4px}
+.sb-item{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;font:500 13px Inter,sans-serif;color:var(--mut);transition:all .2s;border-left:2px solid transparent;text-decoration:none}
+.sb-item:hover{color:var(--ink);background:var(--glass)}
+.sb-item.active{color:var(--ink);background:linear-gradient(90deg,rgba(255,154,92,.18),transparent);border-left-color:var(--cu)}
+.sb-item svg{width:18px;height:18px;flex-shrink:0;opacity:.7}
+.sb-item.active svg{opacity:1}
+.sb-user{padding:16px 20px;border-top:1px solid var(--line);display:flex;align-items:center;gap:12px}
+.sb-av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--cu),var(--vi));display:flex;align-items:center;justify-content:center;font:300 14px Outfit,sans-serif;color:#fff;flex-shrink:0}
+.sb-name{font:300 13px Outfit,sans-serif;color:var(--ink)}
+.sb-role{font:500 10px 'DM Mono',monospace;letter-spacing:.1em;color:var(--aq);text-transform:uppercase}
+
+/* ── App main ── */
+.app-main{margin-left:260px;min-height:100vh;position:relative;z-index:1}
+
+/* ── Header ── */
+.app-header{position:sticky;top:0;height:64px;background:rgba(7,10,18,.7);backdrop-filter:blur(16px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 32px;z-index:50;transition:background .4s}
+[data-theme=light] .app-header{background:rgba(245,240,230,.7)}
+.breadcrumb{font:500 11px 'DM Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.breadcrumb span{color:var(--ink)}
+.hdr-right{display:flex;align-items:center;gap:12px}
+.tg{font:500 11px 'DM Mono',monospace;letter-spacing:.1em;text-transform:uppercase;background:none;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:0 14px;min-height:36px;cursor:pointer;transition:border-color .2s}
+.tg:hover{border-color:var(--cu)}
+.mb-btn{display:none;background:none;border:0;color:var(--ink);cursor:pointer;padding:4px}
+
+/* ── Page content ── */
+.page-content{padding:32px}
+
+/* ── Step wizard ── */
+.wizard-steps{display:flex;align-items:center;margin-bottom:32px;background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:20px 24px}
+.wstep{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;position:relative;cursor:pointer}
+.sb-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99}
+body.sb-open .sb-overlay{display:block}
+.toast{position:fixed;bottom:24px;right:24px;z-index:210;background:var(--glass);backdrop-filter:blur(16px);border:1px solid var(--aq);border-radius:14px;padding:12px 18px;font:500 12px 'DM Mono',monospace;color:var(--aq);letter-spacing:.06em;opacity:0;transform:translateY(10px);transition:all .3s;pointer-events:none}
+.toast.show{opacity:1;transform:none}
+.wstep:not(:last-child)::after{content:"";position:absolute;top:16px;left:calc(50% + 20px);right:calc(-50% + 20px);height:1px;background:var(--line);z-index:0}
+.wstep.done:not(:last-child)::after{background:var(--aq)}
+.ws-num{width:32px;height:32px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font:500 12px 'DM Mono',monospace;color:var(--mut);background:var(--bg);z-index:1;transition:all .3s}
+.wstep.active .ws-num{border-color:var(--cu);background:var(--cu);color:#190B03}
+.wstep.done .ws-num{border-color:var(--aq);background:var(--aq);color:#003322}
+.ws-label{font:500 10px 'DM Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);text-align:center}
+.wstep.active .ws-label{color:var(--ink)}
+.wstep.done .ws-label{color:var(--aq)}
+
+/* ── Step panels ── */
+.step-panel{display:none;animation:fadeUp .4s ease}
+.step-panel.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+/* ── Cards ── */
+.card{background:var(--glass);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:20px;padding:28px;box-shadow:0 20px 60px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.10);margin-bottom:16px}
+.kicker{font:500 11px 'DM Mono',monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--vi);display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.kicker::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--vi);box-shadow:0 0 10px var(--vi);display:block}
+h2{font:300 28px Outfit,sans-serif;letter-spacing:-.03em;color:var(--ink);margin-bottom:6px}
+h3{font:300 20px Outfit,sans-serif;letter-spacing:-.02em;color:var(--ink);margin-bottom:16px}
+
+/* ── Form elements ── */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form-grid.cols3{grid-template-columns:1fr 1fr 1fr}
+.fld{position:relative;margin-bottom:4px}
+.fld input,.fld select,.fld textarea{width:100%;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;padding:12px 16px;color:var(--ink);font:400 15px Inter,sans-serif;outline:none;transition:border-color .3s}
+[data-theme=light] .fld input,[data-theme=light] .fld select,[data-theme=light] .fld textarea{background:rgba(255,255,255,.6)}
+.fld input:focus,.fld select:focus{border-color:var(--cu)}
+.fld label{display:block;font:500 11px 'DM Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin-bottom:8px}
+.fld.has-unit{display:flex;gap:8px}
+.fld.has-unit input{flex:1}
+.fld.has-unit select{width:120px;flex-shrink:0}
+select option{background:var(--bg);color:var(--ink)}
+
+/* ── Toggle/metal cards ── */
+.metal-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:4px}
+.metal-card{padding:20px;border-radius:16px;border:2px solid var(--line);cursor:pointer;text-align:center;transition:all .3s;user-select:none}
+.metal-card.selected{border-color:var(--cu);background:linear-gradient(135deg,rgba(255,154,92,.12),rgba(94,242,192,.08))}
+.metal-card-icon{font-size:28px;margin-bottom:8px}
+.metal-card-name{font:300 16px Outfit,sans-serif;color:var(--ink)}
+.metal-card-sub{font:500 10px 'DM Mono',monospace;letter-spacing:.1em;color:var(--mut);text-transform:uppercase;margin-top:4px}
+
+/* ── Chips ── */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.chip{padding:8px 16px;border-radius:999px;border:1px solid var(--line);font:500 12px 'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:all .25s;color:var(--mut);user-select:none}
+.chip:hover{border-color:var(--cu);color:var(--ink)}
+.chip.selected{background:linear-gradient(180deg,rgba(255,196,143,.2),rgba(255,122,61,.2));border-color:var(--cu);color:var(--ink)}
+.chip.aq.selected{background:rgba(94,242,192,.15);border-color:var(--aq);color:var(--aq)}
+
+/* ── Sliders ── */
+.slider-wrap{margin-bottom:4px}
+.slider-wrap label{display:flex;justify-content:space-between;font:500 11px 'DM Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin-bottom:8px}
+.slider-wrap label b{color:var(--ink);font-weight:500}
+.slider-wrap input[type=range]{width:100%;accent-color:var(--cu);min-height:20px;cursor:pointer}
+
+/* ── Donut chart ── */
+.donut-wrap{display:flex;align-items:center;gap:24px;margin:16px 0}
+.donut{width:100px;height:100px;border-radius:50%;position:relative;flex-shrink:0;transition:background .4s}
+.donut-center{position:absolute;inset:16px;border-radius:50%;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center}
+[data-theme=light] .donut-center{background:var(--bg)}
+.donut-pct{font:300 20px Outfit,sans-serif;color:var(--aq);line-height:1}
+.donut-lbl{font:500 9px 'DM Mono',monospace;letter-spacing:.1em;color:var(--mut);text-transform:uppercase;margin-top:2px}
+.donut-legend{display:flex;flex-direction:column;gap:8px}
+.leg-item{display:flex;align-items:center;gap:8px;font:500 11px 'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.leg-dot{width:10px;height:10px;border-radius:50%}
+
+/* ── Energy source cards ── */
+.energy-cards{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:4px}
+.energy-card{padding:14px 10px;border-radius:14px;border:1.5px solid var(--line);cursor:pointer;text-align:center;transition:all .3s}
+.energy-card.selected{border-color:var(--cu);background:rgba(255,154,92,.10)}
+.energy-card-icon{font-size:22px;display:block;margin-bottom:6px}
+.energy-card-name{font:500 10px 'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.energy-card.selected .energy-card-name{color:var(--cu)}
+
+/* ── AI toggle ── */
+.ai-toggle-wrap{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:rgba(183,166,255,.06);border:1px solid rgba(183,166,255,.25);border-radius:14px;margin-top:16px}
+.ai-toggle-label{font:500 13px Inter,sans-serif;color:var(--vi)}
+.ai-toggle-sub{font:400 11px 'DM Mono',monospace;color:var(--mut);margin-top:2px;letter-spacing:.06em}
+.toggle-sw{width:44px;height:24px;border-radius:999px;background:var(--line);position:relative;cursor:pointer;transition:background .3s;flex-shrink:0}
+.toggle-sw.on{background:var(--aq)}
+.toggle-sw::after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;top:3px;left:3px;transition:transform .3s;box-shadow:0 2px 4px rgba(0,0,0,.3)}
+.toggle-sw.on::after{transform:translateX(20px)}
+
+/* ── Renewable bar ── */
+.rw-bar-bg{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:8px}
+.rw-bar-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--aq),#5EF2C0);transition:width .3s}
+
+/* ── AI field styling ── */
+.ai-field input,.ai-field select{border-style:dashed;border-color:var(--vi)}
+.ai-badge{display:inline-flex;align-items:center;gap:4px;font:500 9px 'DM Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--vi);background:rgba(183,166,255,.12);border:1px solid rgba(183,166,255,.3);border-radius:999px;padding:2px 8px;margin-left:8px}
+
+/* ── Info note ── */
+.note{padding:14px 18px;border-radius:14px;border-left:3px solid var(--vi);background:rgba(183,166,255,.06);font:400 13px Inter,sans-serif;color:var(--mut);margin-top:16px}
+.note strong{color:var(--vi);font-weight:600}
+
+/* ── Review cards ── */
+.review-row{display:flex;align-items:flex-start;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.review-row:last-child{border-bottom:0}
+.review-icon{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;margin-top:2px}
+.review-icon.ok{background:rgba(94,242,192,.15);color:var(--aq)}
+.review-icon.warn{background:rgba(255,154,92,.15);color:var(--cu)}
+.review-icon.empty{background:var(--line);color:var(--mut)}
+.review-title{font:500 14px Inter,sans-serif;color:var(--ink);margin-bottom:4px}
+.review-data{font:400 12px 'DM Mono',monospace;color:var(--mut);letter-spacing:.06em}
+
+/* ── Confidence bars ── */
+.conf-row{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.conf-label{font:500 11px 'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);width:120px;flex-shrink:0}
+.conf-bar-bg{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.conf-bar{height:100%;border-radius:3px;background:var(--aq);transition:width .6s cubic-bezier(.4,0,.2,1)}
+.conf-pct{font:500 11px 'DM Mono',monospace;color:var(--mut);width:40px;text-align:right;flex-shrink:0}
+
+/* ── Navigation buttons ── */
+.step-nav{display:flex;justify-content:space-between;align-items:center;margin-top:24px;padding-top:24px;border-top:1px solid var(--line)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 24px;border-radius:999px;font:500 14px Inter,sans-serif;border:0;cursor:pointer;transition:all .2s}
+.btn-primary{background:linear-gradient(180deg,#FFC48F,#FF7A3D);color:#190B03;box-shadow:0 8px 24px rgba(242,105,42,.35)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(242,105,42,.5)}
+.btn-ghost{background:none;border:1px solid var(--line);color:var(--mut)}
+.btn-ghost:hover{border-color:var(--cu);color:var(--ink)}
+.btn-aq{background:linear-gradient(180deg,rgba(94,242,192,.2),rgba(94,242,192,.1));border:1px solid var(--aq);color:var(--aq)}
+
+/* ── Error message ── */
+.err-msg{font:500 12px 'DM Mono',monospace;color:var(--err);margin-top:8px;min-height:18px;letter-spacing:.04em}
+
+/* ── Loading overlay ── */
+.loading-overlay{display:none;position:fixed;inset:0;z-index:200;background:rgba(7,10,18,.85);backdrop-filter:blur(8px);flex-direction:column;align-items:center;justify-content:center;gap:20px}
+.loading-overlay.show{display:flex}
+.ld-ring{width:56px;height:56px;border-radius:50%;border:3px solid var(--cu);border-right-color:var(--aq);border-bottom-color:var(--vi);animation:rot 1s linear infinite}
+.ld-text{font:400 13px 'DM Mono',monospace;letter-spacing:.3em;text-transform:uppercase;color:var(--mut)}
+.ld-bar-bg{width:240px;height:3px;border-radius:2px;background:var(--line);overflow:hidden;margin-top:8px}
+.ld-bar-fill{height:100%;background:linear-gradient(90deg,var(--cu),var(--vi),var(--aq));animation:ldp 1.8s ease-in-out infinite}
+@keyframes ldp{0%{width:0;margin-left:0}50%{width:70%;margin-left:0}100%{width:0;margin-left:100%}}
+
+@media (max-width:900px){
+  .sidebar{transform:translateX(-260px)}
+  body.sb-open .sidebar{transform:translateX(0)}
+  .app-main{margin-left:0}
+  .mb-btn{display:flex}
+  .form-grid{grid-template-columns:1fr}
+  .energy-cards{grid-template-columns:repeat(3,1fr)}
+  .wizard-steps{overflow-x:auto}
+  .metal-cards{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- Loading overlay -->
+<div class="loading-overlay" id="ldOverlay">
+  <div class="ld-ring"></div>
+  <div class="ld-text">Running LCA Calculation</div>
+  <div class="ld-bar-bg"><div class="ld-bar-fill"></div></div>
+</div>
+
+<!-- Sidebar -->
+<div class="sb-overlay" onclick="document.body.classList.remove('sb-open')"></div>
+<aside class="sidebar">
+  <a class="sb-logo" href="dashboard.html"><span class="sb-ring"></span>CircuLCA</a>
+  <nav class="sb-nav">
+    <a class="sb-item" href="dashboard.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Dashboard
+    </a>
+    <a class="sb-item active" href="data-input.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M12 11v6m-3-3h6"/></svg>
+      Data Input
+    </a>
+    <a class="sb-item" href="scenario.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="currentColor"/><circle cx="16" cy="12" r="2" fill="currentColor"/><circle cx="10" cy="18" r="2" fill="currentColor"/></svg>
+      Scenario Manager
+    </a>
+    <a class="sb-item" href="reports.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 3v18h18"/><path d="m7 16 4-8 4 4 4-6"/></svg>
+      Reports
+    </a>
+    <a class="sb-item" href="assistant.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 10h.01M12 10h.01M16 10h.01"/></svg>
+      AI Assistant
+    </a>
+    <a class="sb-item" href="settings.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Settings
+    </a>
+  </nav>
+  <div class="sb-user">
+    <div class="sb-av">PS</div>
+    <div><div class="sb-name">Priya Sharma</div><div class="sb-role">Analyst</div></div>
+  </div>
+</aside>
+
+<div class="app-main">
+  <!-- Header -->
+  <header class="app-header">
+    <div style="display:flex;align-items:center;gap:14px">
+      <button class="mb-btn" id="mb" onclick="document.body.classList.toggle('sb-open')" aria-label="Menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      </button>
+      <div class="breadcrumb">CircuLCA / <span>Data Input</span></div>
+    </div>
+    <div class="hdr-right">
+      <button class="tg" id="th" type="button">Light</button>
+    </div>
+  </header>
+
+  <div class="page-content">
+    <div class="kicker">Data Collection Wizard</div>
+    <h2>Enter Production Data</h2>
+    <p style="margin-bottom:24px;font-size:15px">Step through 6 sections. AI will estimate any fields you leave blank.</p>
+
+    <!-- Step indicator -->
+    <div class="wizard-steps" id="wizardSteps">
+      <div class="wstep active" data-step="1" onclick="jumpStep(1)">
+        <div class="ws-num">1</div>
+        <div class="ws-label">Project</div>
+      </div>
+      <div class="wstep" data-step="2" onclick="jumpStep(2)">
+        <div class="ws-num">2</div>
+        <div class="ws-label">Materials</div>
+      </div>
+      <div class="wstep" data-step="3" onclick="jumpStep(3)">
+        <div class="ws-num">3</div>
+        <div class="ws-label">Energy</div>
+      </div>
+      <div class="wstep" data-step="4" onclick="jumpStep(4)">
+        <div class="ws-num">4</div>
+        <div class="ws-label">Transport</div>
+      </div>
+      <div class="wstep" data-step="5" onclick="jumpStep(5)">
+        <div class="ws-num">5</div>
+        <div class="ws-label">Waste &amp; EOL</div>
+      </div>
+      <div class="wstep" data-step="6" onclick="jumpStep(6)">
+        <div class="ws-num">6</div>
+        <div class="ws-label">Review</div>
+      </div>
+    </div>
+
+    <!-- ═════ STEP 1 — PROJECT SETUP ═════ -->
+    <div class="step-panel active" id="step-1">
+      <div class="card">
+        <div class="kicker" style="color:var(--cu)">Step 1 of 6</div>
+        <h3>Project Setup</h3>
+        <div class="form-grid">
+          <div class="fld">
+            <label for="projName">Project Name</label>
+            <input id="projName" type="text" placeholder="e.g. GITAM Aluminium Plant 2024">
+          </div>
+          <div class="fld">
+            <label for="prodVol">Production Volume</label>
+            <div style="display:flex;gap:8px">
+              <input id="prodVol" type="number" placeholder="50000" value="50000" oninput="syncTonnes()" style="flex:1">
+              <select id="prodUnit" style="width:130px;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--ink);font:400 14px Inter,sans-serif;outline:none">
+                <option>tonnes / year</option>
+                <option>kg / year</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="fld" style="margin-top:16px">
+          <label>Metal Type</label>
+          <div class="metal-cards">
+            <div class="metal-card selected" data-metal="al" onclick="selectMetal(this)">
+              <div class="metal-card-icon">🔩</div>
+              <div class="metal-card-name">Aluminium</div>
+              <div class="metal-card-sub">Al · Bauxite-based</div>
+            </div>
+            <div class="metal-card" data-metal="cu" onclick="selectMetal(this)">
+              <div class="metal-card-icon">⚙️</div>
+              <div class="metal-card-name">Copper</div>
+              <div class="metal-card-sub">Cu · Sulphide / Oxide ore</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-grid" style="margin-top:16px">
+          <div class="fld">
+            <label for="refYear">Reference Year</label>
+            <div class="chips">
+              <div class="chip selected" onclick="selectChip(this,'year')">2024</div>
+              <div class="chip" onclick="selectChip(this,'year')">2023</div>
+              <div class="chip" onclick="selectChip(this,'year')">2022</div>
+            </div>
+          </div>
+          <div class="fld">
+            <label for="country">Country / Location</label>
+            <select id="country">
+              <option value="">Select country</option>
+              <option>India</option><option>China</option><option>USA</option>
+              <option>Germany</option><option>Australia</option><option>Brazil</option>
+              <option>Canada</option><option>Norway</option><option>UAE</option><option>Japan</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="fld" style="margin-top:16px">
+          <label>Assessment Method</label>
+          <div class="chips">
+            <div class="chip selected" onclick="selectChip(this,'method')">ReCiPe 2016</div>
+            <div class="chip" onclick="selectChip(this,'method')">IPCC AR6</div>
+            <div class="chip" onclick="selectChip(this,'method')">CML 2002</div>
+            <div class="chip" onclick="selectChip(this,'method')">TRACI 2.1</div>
+          </div>
+        </div>
+
+        <div class="note">
+          <strong>AI gap-filling is active.</strong> Any fields left blank will be estimated from industry benchmarks and shown with a confidence score. You can review and override estimates in Step 6.
+        </div>
+        <div class="err-msg" id="err1"></div>
+      </div>
+      <div class="step-nav">
+        <div></div>
+        <button class="btn btn-primary" onclick="nextStep(1)">Next — Raw Materials →</button>
+      </div>
+    </div>
+
+    <!-- ═════ STEP 2 — RAW MATERIALS ═════ -->
+    <div class="step-panel" id="step-2">
+      <div class="card">
+        <div class="kicker" style="color:var(--cu)">Step 2 of 6</div>
+        <h3>Raw Materials</h3>
+
+        <div class="donut-wrap">
+          <div class="donut" id="donut" style="background:conic-gradient(var(--aq) 0% 42%,var(--cu) 42% 100%)">
+            <div class="donut-center">
+              <div class="donut-pct" id="donutPct">42%</div>
+              <div class="donut-lbl">recycled</div>
+            </div>
+          </div>
+          <div class="donut-legend">
+            <div class="leg-item"><div class="leg-dot" style="background:var(--aq)"></div>Recycled / Secondary</div>
+            <div class="leg-item"><div class="leg-dot" style="background:var(--cu)"></div>Virgin / Primary</div>
+          </div>
+        </div>
+
+        <div class="slider-wrap">
+          <label>Recycled content <b id="rcv">42%</b></label>
+          <input type="range" min="0" max="100" value="42" id="rcSlider" oninput="updateRC(this.value)">
+        </div>
+        <div class="slider-wrap" style="margin-top:8px">
+          <label>Virgin content <b id="virv">58%</b></label>
+          <input type="range" min="0" max="100" value="58" id="virSlider" oninput="updateVir(this.value)" disabled style="opacity:.5">
+          <div style="font:400 11px 'DM Mono',monospace;color:var(--mut);margin-top:4px;letter-spacing:.06em">Auto-calculated: 100% − recycled content</div>
+        </div>
+
+        <div class="form-grid" style="margin-top:20px">
+          <div class="fld">
+            <label>Recycled quantity (tonnes)</label>
+            <input type="number" placeholder="21,000" id="rcTonnes">
+          </div>
+          <div class="fld">
+            <label>Virgin quantity (tonnes)</label>
+            <input type="number" placeholder="29,000" id="virTonnes">
+          </div>
+        </div>
+
+        <div class="form-grid" style="margin-top:8px">
+          <div class="fld">
+            <label>Ore / Scrap origin</label>
+            <input type="text" id="oreOrigin" placeholder="e.g. Odisha bauxite / local scrap">
+          </div>
+          <div class="fld">
+            <label>Material quality grade</label>
+            <div class="chips">
+              <div class="chip selected" onclick="selectChip(this,'grade')">Grade A</div>
+              <div class="chip" onclick="selectChip(this,'grade')">Grade B</div>
+              <div class="chip" onclick="selectChip(this,'grade')">Mixed</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ai-toggle-wrap">
+          <div>
+            <div class="ai-toggle-label">AI Estimation for missing fields</div>
+            <div class="ai-toggle-sub">Uses ecoinvent 3.9 and industry benchmarks</div>
+          </div>
+          <div class="toggle-sw" id="aiToggle" onclick="toggleAI()" title="Toggle AI estimation"></div>
+        </div>
+
+        <div class="err-msg" id="err2"></div>
+      </div>
+      <div class="step-nav">
+        <button class="btn btn-ghost" onclick="prevStep(2)">← Previous</button>
+        <button class="btn btn-primary" onclick="nextStep(2)">Next — Energy →</button>
+      </div>
+    </div>
+
+    <!-- ═════ STEP 3 — ENERGY ═════ -->
+    <div class="step-panel" id="step-3">
+      <div class="card">
+        <div class="kicker" style="color:var(--vi)">Step 3 of 6</div>
+        <h3>Energy Sources</h3>
+
+        <div class="fld">
+          <label>Primary energy source</label>
+          <div class="energy-cards">
+            <div class="energy-card selected" onclick="selectEnergy(this)">
+              <span class="energy-card-icon">⚡</span>
+              <div class="energy-card-name">Grid Electricity</div>
+            </div>
+            <div class="energy-card" onclick="selectEnergy(this)">
+              <span class="energy-card-icon">🔥</span>
+              <div class="energy-card-name">Natural Gas</div>
+            </div>
+            <div class="energy-card" onclick="selectEnergy(this)">
+              <span class="energy-card-icon">🪨</span>
+              <div class="energy-card-name">Coal</div>
+            </div>
+            <div class="energy-card" onclick="selectEnergy(this)">
+              <span class="energy-card-icon">🌱</span>
+              <div class="energy-card-name">Renewables</div>
+            </div>
+            <div class="energy-card" onclick="selectEnergy(this)">
+              <span class="energy-card-icon">⚗️</span>
+              <div class="energy-card-name">Mixed</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-grid" style="margin-top:16px">
+          <div class="fld">
+            <label>Electricity consumption</label>
+            <div style="display:flex;gap:8px"><input type="number" id="elecKwh" placeholder="14.2" style="flex:1"><span style="display:flex;align-items:center;font:500 11px 'DM Mono',monospace;color:var(--mut);white-space:nowrap">kWh / tonne</span></div>
+          </div>
+          <div class="fld">
+            <label>Thermal fuel consumption</label>
+            <div style="display:flex;gap:8px"><input type="number" id="thermGj" placeholder="2.8" style="flex:1"><span style="display:flex;align-items:center;font:500 11px 'DM Mono',monospace;color:var(--mut);white-space:nowrap">GJ / tonne</span></div>
+          </div>
+        </div>
+
+        <div class="slider-wrap" style="margin-top:16px">
+          <label>Renewable energy mix <b id="rwv">20%</b></label>
+          <input type="range" min="0" max="100" value="20" id="rwSlider" oninput="updateRW(this.value)">
+          <div class="rw-bar-bg"><div class="rw-bar-fill" id="rwBar" style="width:20%"></div></div>
+        </div>
+
+        <div class="fld" style="margin-top:16px">
+          <label>Grid emission factor <span class="ai-badge">AI ✦</span></label>
+          <div style="display:flex;gap:8px">
+            <input type="number" placeholder="0.82" value="0.82" id="gridEF" style="flex:1">
+            <span style="display:flex;align-items:center;font:500 11px 'DM Mono',monospace;color:var(--mut);white-space:nowrap">kg CO₂ / kWh</span>
+          </div>
+        </div>
+        <div class="note" style="margin-top:12px;border-left-color:var(--aq)">
+          Grid factor auto-estimated for <strong style="color:var(--aq)">India: 0.82 kg CO₂/kWh</strong> from ecoinvent 3.9. Override if you have plant-specific data.
+        </div>
+        <div class="err-msg" id="err3"></div>
+      </div>
+      <div class="step-nav">
+        <button class="btn btn-ghost" onclick="prevStep(3)">← Previous</button>
+        <button class="btn btn-primary" onclick="nextStep(3)">Next — Transport →</button>
+      </div>
+    </div>
+
+    <!-- ═════ STEP 4 — TRANSPORT & WATER ═════ -->
+    <div class="step-panel" id="step-4">
+      <div class="card">
+        <div class="kicker" style="color:var(--cu)">Step 4 of 6</div>
+        <h3>Transport &amp; Water</h3>
+
+        <div style="font:500 12px 'DM Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--line)">🚂 Transport</div>
+        <div class="form-grid">
+          <div class="fld">
+            <label>Shipment origin</label>
+            <input type="text" id="shipOrigin" placeholder="e.g. Visakhapatnam port">
+          </div>
+          <div class="fld">
+            <label>Distance to plant</label>
+            <div style="display:flex;gap:8px"><input type="number" id="shipDist" placeholder="850" style="flex:1"><span style="display:flex;align-items:center;font:500 11px 'DM Mono',monospace;color:var(--mut);white-space:nowrap">km</span></div>
+          </div>
+        </div>
+        <div class="fld" style="margin-top:14px">
+          <label>Transport mode</label>
+          <div class="chips">
+            <div class="chip" onclick="selectChip(this,'tmode')">🚛 Road</div>
+            <div class="chip selected" onclick="selectChip(this,'tmode')">🚂 Rail</div>
+            <div class="chip" onclick="selectChip(this,'tmode')">🚢 Sea</div>
+            <div class="chip" onclick="selectChip(this,'tmode')">✈️ Air</div>
+          </div>
+        </div>
+        <div class="fld" style="margin-top:14px">
+          <label>Freight weight (tonnes)</label>
+          <input type="number" id="freightWt" placeholder="50">
+        </div>
+
+        <div style="font:500 12px 'DM Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin:24px 0 14px;padding-top:20px;border-top:1px solid var(--line)">💧 Water</div>
+        <div class="form-grid">
+          <div class="fld">
+            <label>Water consumption</label>
+            <div style="display:flex;gap:8px"><input type="number" id="waterVol" placeholder="3.1" style="flex:1"><span style="display:flex;align-items:center;font:500 11px 'DM Mono',monospace;color:var(--mut);white-space:nowrap">L / tonne</span></div>
+          </div>
+          <div class="fld">
+            <label>Water source</label>
+            <div class="chips">
+              <div class="chip" onclick="selectChip(this,'wsrc')">Municipal</div>
+              <div class="chip selected" onclick="selectChip(this,'wsrc')">Groundwater</div>
+              <div class="chip" onclick="selectChip(this,'wsrc')">Surface</div>
+              <div class="chip" onclick="selectChip(this,'wsrc')">Recycled</div>
+            </div>
+          </div>
+        </div>
+        <div class="ai-toggle-wrap" style="margin-top:14px">
+          <div>
+            <div class="ai-toggle-label">Water stress region</div>
+            <div class="ai-toggle-sub">Applies WDP weighting factor (Pfister et al.)</div>
+          </div>
+          <div class="toggle-sw on" id="wsToggle" onclick="this.classList.toggle('on')"></div>
+        </div>
+        <div class="err-msg" id="err4"></div>
+      </div>
+      <div class="step-nav">
+        <button class="btn btn-ghost" onclick="prevStep(4)">← Previous</button>
+        <button class="btn btn-primary" onclick="nextStep(4)">Next — Waste →</button>
+      </div>
+    </div>
+
+    <!-- ═════ STEP 5 — WASTE & EOL ═════ -->
+    <div class="step-panel" id="step-5">
+      <div class="card">
+        <div class="kicker" style="color:var(--err)">Step 5 of 6</div>
+        <h3>Waste &amp; End-of-Life</h3>
+
+        <div class="form-grid">
+          <div class="fld">
+            <label>Solid waste generated</label>
+            <div style="display:flex;gap:8px"><input type="number" id="solidWaste" placeholder="0.8" style="flex:1"><span style="display:flex;align-items:center;font:500 11px 'DM Mono',monospace;color:var(--mut);white-space:nowrap">kg / tonne</span></div>
+          </div>
+          <div class="fld">
+            <label>Waste treatment method</label>
+            <div class="chips">
+              <div class="chip" onclick="selectChip(this,'wtreat')">Landfill</div>
+              <div class="chip selected" onclick="selectChip(this,'wtreat')">Recycling</div>
+              <div class="chip" onclick="selectChip(this,'wtreat')">Incineration</div>
+              <div class="chip" onclick="selectChip(this,'wtreat')">Composting</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-grid" style="margin-top:16px">
+          <div class="fld">
+            <label>CO₂ air emissions</label>
+            <div style="display:flex;gap:8px"><input type="number" id="co2Air" placeholder="8.4" style="flex:1"><span style="display:flex;align-items:center;font:500 11px 'DM Mono',monospace;color:var(--mut);white-space:nowrap">kg / t</span></div>
+          </div>
+          <div class="fld">
+            <label>SO₂ / NOx emissions</label>
+            <div style="display:flex;gap:8px"><input type="number" id="soxAir" placeholder="0.023" style="flex:1"><span style="display:flex;align-items:center;font:500 11px 'DM Mono',monospace;color:var(--mut);white-space:nowrap">kg / t</span></div>
+          </div>
+        </div>
+
+        <div style="font:500 12px 'DM Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin:20px 0 14px;padding-top:16px;border-top:1px solid var(--line)">♻️ End-of-Life</div>
+
+        <div class="slider-wrap">
+          <label>End-of-life recycling rate <b id="eolrv">68%</b></label>
+          <input type="range" min="0" max="100" value="68" id="eolrSlider" oninput="document.getElementById('eolrv').textContent=this.value+'%'">
+        </div>
+        <div class="slider-wrap" style="margin-top:12px">
+          <label>Material recovery rate <b id="mrrv">15%</b></label>
+          <input type="range" min="0" max="100" value="15" id="mrrSlider" oninput="document.getElementById('mrrv').textContent=this.value+'%'">
+        </div>
+
+        <div class="ai-toggle-wrap" style="margin-top:16px">
+          <div>
+            <div class="ai-toggle-label">Include reuse potential</div>
+            <div class="ai-toggle-sub">Model downstream reuse in Circularity Score</div>
+          </div>
+          <div class="toggle-sw on" id="reuseToggle" onclick="this.classList.toggle('on')"></div>
+        </div>
+        <div class="err-msg" id="err5"></div>
+      </div>
+      <div class="step-nav">
+        <button class="btn btn-ghost" onclick="prevStep(5)">← Previous</button>
+        <button class="btn btn-primary" onclick="nextStep(5)">Next — Review →</button>
+      </div>
+    </div>
+
+    <!-- ═════ STEP 6 — REVIEW ═════ -->
+    <div class="step-panel" id="step-6">
+      <div class="card">
+        <div class="kicker" style="color:var(--aq)">Step 6 of 6</div>
+        <h3>Review &amp; Calculate</h3>
+
+        <div class="review-row">
+          <div class="review-icon ok">✓</div>
+          <div>
+            <div class="review-title">Project Setup</div>
+            <div class="review-data" id="rev1">Aluminium Alloy · 50,000 t/yr · India · ReCiPe 2016</div>
+          </div>
+        </div>
+        <div class="review-row">
+          <div class="review-icon ok">✓</div>
+          <div>
+            <div class="review-title">Raw Materials</div>
+            <div class="review-data" id="rev2">42% recycled · 58% virgin · Grade A scrap</div>
+          </div>
+        </div>
+        <div class="review-row">
+          <div class="review-icon warn">⚠</div>
+          <div>
+            <div class="review-title">Energy <span class="ai-badge" id="rev3-badge">AI benchmark</span></div>
+            <div class="review-data" id="rev3">14.2 kWh/t grid electricity · 20% renewable · Grid EF: 0.82 kg CO₂/kWh</div>
+          </div>
+        </div>
+        <div class="review-row">
+          <div class="review-icon ok">✓</div>
+          <div>
+            <div class="review-title">Transport &amp; Water</div>
+            <div class="review-data" id="rev4">Rail · 850 km · Groundwater · 3.1 L/t</div>
+          </div>
+        </div>
+        <div class="review-row">
+          <div class="review-icon warn">⚠</div>
+          <div>
+            <div class="review-title">Waste &amp; End-of-Life <span class="ai-badge" id="rev5-badge">AI benchmark</span></div>
+            <div class="review-data" id="rev5">0.8 kg/t waste · Recycling treatment · EOL recycling 68% · Recovery 15%</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="kicker" style="color:var(--vi)">AI Confidence Report</div>
+        <h3 style="margin-bottom:20px">Data quality by section</h3>
+        <div class="conf-row"><div class="conf-label">Materials</div><div class="conf-bar-bg"><div class="conf-bar" style="width:0%" data-to="92"></div></div><div class="conf-pct">92%</div></div>
+        <div class="conf-row"><div class="conf-label">Energy</div><div class="conf-bar-bg"><div class="conf-bar" style="width:0%" data-to="78"></div></div><div class="conf-pct">78%</div></div>
+        <div class="conf-row"><div class="conf-label">Transport</div><div class="conf-bar-bg"><div class="conf-bar" style="width:0%" data-to="95"></div></div><div class="conf-pct">95%</div></div>
+        <div class="conf-row"><div class="conf-label">Water</div><div class="conf-bar-bg"><div class="conf-bar" style="width:0%" data-to="68"></div></div><div class="conf-pct">68%</div></div>
+        <div class="conf-row"><div class="conf-label">Waste</div><div class="conf-bar-bg"><div class="conf-bar" style="width:0%" data-to="85"></div></div><div class="conf-pct">85%</div></div>
+        <div class="conf-row"><div class="conf-label">End-of-Life</div><div class="conf-bar-bg"><div class="conf-bar" style="width:0%" data-to="52"></div></div><div class="conf-pct">52%</div></div>
+
+        <div class="note" id="revAiNote" style="margin-top:16px;border-left-color:var(--aq)">
+          <strong style="color:var(--aq)">AI filled missing values</strong> with an average confidence of <strong style="color:var(--aq)">83%</strong> using ecoinvent 3.9 and ReCiPe 2016 methodology.
+        </div>
+      </div>
+
+      <div class="step-nav">
+        <button class="btn btn-ghost" onclick="prevStep(6)">← Previous</button>
+        <div style="display:flex;gap:12px">
+          <button class="btn btn-ghost" type="button" onclick="saveDraft()">Save Draft</button>
+          <button class="btn btn-primary" onclick="calcLCA()" style="min-width:180px">
+            Calculate LCA →
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /page-content -->
+</div><!-- /app-main -->
+<div class="toast" id="toast">✓ Saved</div>
+
+<script>
+(function(){
+  'use strict';
+  
+  /* ── Theme ── */
+  var de=document.documentElement,th=document.getElementById('th');
+  function setT(l){
+    de.setAttribute('data-theme',l?'light':'dark');
+    th.textContent=l?'Dark':'Light';
+    try{localStorage.setItem('circulca_theme',l?'light':'dark');}catch(e){}
+  }
+  var savedT=null;
+  try{savedT=localStorage.getItem('circulca_theme');}catch(e){}
+  setT(savedT?savedT==='light':matchMedia('(prefers-color-scheme: light)').matches);
+  th.onclick=function(){setT(de.getAttribute('data-theme')!=='light')};
+
+  /* ── Hydrate user ── */
+  try{
+    var u=JSON.parse(localStorage.getItem('circulca_user')||'null');
+    if(u&&u.name){
+      var pts=u.name.trim().split(/\s+/);
+      document.querySelector('.sb-av').textContent=(pts[0][0]+(pts[1]?pts[1][0]:'')).toUpperCase();
+      document.querySelector('.sb-name').textContent=u.name;
+      if(u.role)document.querySelector('.sb-role').textContent=u.role;
+    }
+  }catch(e){}
+
+  function showToast(msg){
+    var t=document.getElementById('toast');
+    if(!t)return;
+    t.textContent='✓ '+msg;
+    t.classList.add('show');
+    setTimeout(function(){t.classList.remove('show');},2600);
+  }
+
+  /* ── Step navigation ── */
+  var current=1, maxReached=1;
+
+  window.jumpStep=function(target){
+    if(target===current)return;
+    if(target<=maxReached){
+      goToStep(target);
+    }else if(target===current+1){
+      nextStep(current);
+    }
+  };
+
+  window.nextStep=function(from){
+    if(from===1){
+      var nm=document.getElementById('projName');
+      if(!nm.value.trim()){
+        document.getElementById('err1').textContent='Please enter a project name.';
+        nm.focus(); return;
+      }
+      document.getElementById('err1').textContent='';
+    }
+    if(from===3){
+      var ef=document.getElementById('gridEF');
+      if(!ef.value){
+        document.getElementById('err3').textContent='Please enter or confirm the grid emission factor.';
+        ef.focus(); return;
+      }
+      document.getElementById('err3').textContent='';
+    }
+    goToStep(from+1);
+    saveDraft(true);
+  };
+
+  window.prevStep=function(from){goToStep(from-1)};
+
+  function buildReview(){
+    var proj=document.getElementById('projName').value.trim()||'GITAM Aluminium Plant 2024';
+    var vol=document.getElementById('prodVol').value||'50000';
+    var unit=document.getElementById('prodUnit').value||'tonnes / year';
+    var metalEl=document.querySelector('.metal-card.selected .metal-card-name');
+    var metal=metalEl?metalEl.textContent:'Aluminium';
+    var ctry=document.getElementById('country').value||'India';
+    var chips=document.querySelectorAll('#step-1 .chip.selected');
+    var method=chips.length>1?chips[1].textContent:'ReCiPe 2016';
+    document.getElementById('rev1').textContent=proj+' · '+metal+' · '+Number(vol).toLocaleString()+' '+unit.split(' ')[0]+'/yr · '+ctry+' · '+method;
+
+    var rc=document.getElementById('rcSlider').value;
+    var vir=100-parseInt(rc,10);
+    var gradeEl=document.querySelector('#step-2 .chip.selected');
+    var orig=document.getElementById('oreOrigin').value.trim()||'Industry benchmark source (AI)';
+    document.getElementById('rev2').textContent=rc+'% recycled · '+vir+'% virgin · '+(gradeEl?gradeEl.textContent:'Grade A')+' · '+orig;
+
+    var esrcEl=document.querySelector('#step-3 .energy-card.selected .energy-card-name');
+    var kwh=document.getElementById('elecKwh').value;
+    var rw=document.getElementById('rwSlider').value;
+    var ef=document.getElementById('gridEF').value||'0.82';
+    var aiE=kwh?0:1;
+    document.getElementById('rev3-badge').textContent=aiE?(aiE+' AI estimate'):'Verified';
+    document.getElementById('rev3').textContent=(kwh||'14.2 (AI)')+' kWh/t '+(esrcEl?esrcEl.textContent:'Grid Electricity')+' · '+rw+'% renewable · Grid EF: '+ef+' kg CO₂/kWh';
+
+    var tmode=document.querySelector('#step-4 .chips .chip.selected');
+    var dist=document.getElementById('shipDist').value;
+    var wvol=document.getElementById('waterVol').value;
+    var wsrcEl=document.querySelectorAll('#step-4 .chips')[1].querySelector('.chip.selected');
+    document.getElementById('rev4').textContent=(tmode?tmode.textContent:'Rail')+' · '+(dist||'850 (AI)')+' km · '+(wsrcEl?wsrcEl.textContent:'Groundwater')+' · '+(wvol||'3.1 (AI)')+' L/t';
+
+    var wst=document.getElementById('solidWaste').value;
+    var wtrEl=document.querySelector('#step-5 .chip.selected');
+    var eolr=document.getElementById('eolrSlider').value;
+    var mrr=document.getElementById('mrrSlider').value;
+    var aiW=(wst?0:1)+(dist?0:1)+(wvol?0:1);
+    document.getElementById('rev5-badge').textContent=(wst?'Verified':'1 AI estimate');
+    document.getElementById('rev5').textContent=(wst||'0.8 (AI)')+' kg/t waste · '+(wtrEl?wtrEl.textContent:'Recycling')+' · EOL recycling '+eolr+'% · Recovery '+mrr+'%';
+
+    var totalAi=aiE+(kwh?0:0)+(wst?0:1)+(dist?0:1)+(wvol?0:1)+(document.getElementById('oreOrigin').value.trim()?0:1);
+    var confPct=Math.max(58,96-totalAi*6);
+    document.getElementById('revAiNote').innerHTML='<strong style="color:var(--aq)">AI estimated '+totalAi+' blank field'+(totalAi===1?'':'s')+'</strong> with an average confidence of <strong style="color:var(--aq)">'+confPct+'%</strong> using ecoinvent 3.9 and '+method+'.';
+  }
+
+  function goToStep(n){
+    if(n>maxReached)maxReached=n;
+    document.querySelectorAll('.step-panel').forEach(function(p){p.classList.remove('active')});
+    document.getElementById('step-'+n).classList.add('active');
+    document.querySelectorAll('.wstep').forEach(function(s,i){
+      var num=i+1;
+      s.classList.remove('active','done');
+      if(num<n) s.classList.add('done');
+      else if(num===n) s.classList.add('active');
+      var numEl=s.querySelector('.ws-num');
+      if(num<n) numEl.textContent='✓';
+      else numEl.textContent=num;
+    });
+    if(n===6){
+      buildReview();
+      setTimeout(function(){
+        document.querySelectorAll('.conf-bar[data-to]').forEach(function(b){
+          setTimeout(function(){b.style.width=b.getAttribute('data-to')+'%'},100);
+        });
+      },150);
+    }
+    current=n;
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+
+  /* ── Sync tonnes ── */
+  window.syncTonnes=function(){
+    var vol=parseFloat(document.getElementById('prodVol').value)||50000;
+    var rc=parseInt(document.getElementById('rcSlider').value,10);
+    document.getElementById('rcTonnes').value=Math.round(vol*rc/100);
+    document.getElementById('virTonnes').value=Math.round(vol*(100-rc)/100);
+  };
+
+  /* ── Metal card select ── */
+  window.selectMetal=function(el){
+    document.querySelectorAll('.metal-card').forEach(function(c){c.classList.remove('selected')});
+    el.classList.add('selected');
+  };
+
+  /* ── Chip select ── */
+  window.selectChip=function(el,group){
+    el.closest('.chips').querySelectorAll('.chip').forEach(function(c){c.classList.remove('selected')});
+    el.classList.add('selected');
+  };
+
+  /* ── Donut chart ── */
+  window.updateRC=function(val){
+    var v=parseInt(val,10);
+    document.getElementById('rcv').textContent=v+'%';
+    document.getElementById('virv').textContent=(100-v)+'%';
+    document.getElementById('donutPct').textContent=v+'%';
+    document.getElementById('donut').style.background=
+      'conic-gradient(var(--aq) 0% '+v+'%, var(--cu) '+v+'% 100%)';
+    syncTonnes();
+  };
+  window.updateVir=function(val){updateRC(100-parseInt(val,10))};
+
+  /* ── Save draft ── */
+  window.saveDraft=function(silent){
+    var payload={
+      projName:document.getElementById('projName').value,
+      prodVol:document.getElementById('prodVol').value,
+      country:document.getElementById('country').value,
+      rc:document.getElementById('rcSlider').value,
+      rw:document.getElementById('rwSlider').value,
+      gridEF:document.getElementById('gridEF').value,
+      elecKwh:document.getElementById('elecKwh').value,
+      waterVol:document.getElementById('waterVol').value,
+      eolr:document.getElementById('eolrSlider').value,
+      mrr:document.getElementById('mrrSlider').value,
+      ts:Date.now()
+    };
+    try{localStorage.setItem('circulca_draft',JSON.stringify(payload));}catch(e){}
+    if(!silent)showToast('Draft saved locally');
+  };
+
+  /* ── Energy card select ── */
+  window.selectEnergy=function(el){
+    document.querySelectorAll('.energy-card').forEach(function(c){c.classList.remove('selected')});
+    el.classList.add('selected');
+  };
+
+  /* ── Renewable bar ── */
+  window.updateRW=function(val){
+    document.getElementById('rwv').textContent=val+'%';
+    document.getElementById('rwBar').style.width=val+'%';
+  };
+
+  /* ── AI toggle ── */
+  window.toggleAI=function(){
+    var sw=document.getElementById('aiToggle');
+    sw.classList.toggle('on');
+    var on=sw.classList.contains('on');
+    document.querySelectorAll('#step-2 input[type=number]').forEach(function(inp){
+      inp.closest('.fld') ? inp.closest('.fld').classList.toggle('ai-field',on) : null;
+    });
+  };
+
+  /* ── Calculate LCA ── */
+  window.calcLCA=function(){
+    var metalEl=document.querySelector('.metal-card.selected');
+    var isCu=metalEl&&metalEl.dataset.metal==='cu';
+    var rc=parseInt(document.getElementById('rcSlider').value,10);
+    var rw=parseInt(document.getElementById('rwSlider').value,10);
+    var eolr=parseInt(document.getElementById('eolrSlider').value,10);
+    var mrr=parseInt(document.getElementById('mrrSlider').value,10);
+    var elec=parseFloat(document.getElementById('elecKwh').value)||(isCu?9.8:14.2);
+    var water=parseFloat(document.getElementById('waterVol').value)||(isCu?4.2:3.1);
+    var co2=Math.round(((isCu?6.2:10.6)-rc*0.036-rw*0.032-eolr*0.008)*10)/10;
+    co2=Math.max(1.4,co2);
+    var circ=Math.round(Math.min(98,18+rc*0.58+eolr*0.22+mrr*0.14));
+    var eng=Math.round((elec*(1-rc*0.004))*10)/10;
+    var proj=document.getElementById('projName').value.trim()||'GITAM '+(isCu?'Copper':'Aluminium')+' Plant 2024';
+    try{
+      localStorage.setItem('circulca_lca',JSON.stringify({
+        project:proj,metal:isCu?'Copper':'Aluminium',co2:co2,circ:circ,energy:eng,water:water,rc:rc,rw:rw,eolr:eolr
+      }));
+    }catch(e){}
+    saveDraft(true);
+    var ov=document.getElementById('ldOverlay');
+    ov.classList.add('show');
+    setTimeout(function(){
+      ov.classList.remove('show');
+      window.location.href='dashboard.html';
+    },1800);
+  };
+
+  /* ── Restore draft if present ── */
+  try{
+    var dr=JSON.parse(localStorage.getItem('circulca_draft')||'null');
+    if(dr&&dr.projName){
+      document.getElementById('projName').value=dr.projName;
+      if(dr.prodVol)document.getElementById('prodVol').value=dr.prodVol;
+      if(dr.country)document.getElementById('country').value=dr.country;
+      if(dr.rc){document.getElementById('rcSlider').value=dr.rc;updateRC(dr.rc);}
+      if(dr.rw){document.getElementById('rwSlider').value=dr.rw;updateRW(dr.rw);}
+      if(dr.gridEF)document.getElementById('gridEF').value=dr.gridEF;
+    }
+  }catch(e){}
+
+})();
+</script>
+</body>
+</html>

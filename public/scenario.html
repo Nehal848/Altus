@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Scenario Manager – CircuLCA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400&family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070A12;--ink:#F5F0E8;--mut:#B3BAC8;--cu:#FF9A5C;--aq:#5EF2C0;--vi:#B7A6FF;--glass:rgba(255,255,255,.07);--line:rgba(255,255,255,.16);--dot:rgba(255,255,255,.08);--err:#FF7A7A;color-scheme:dark}
+[data-theme=light]{--bg:#F5F0E6;--ink:#1B1712;--mut:#5A5348;--cu:#D2561A;--aq:#0B8F6A;--vi:#6B4BEE;--glass:rgba(255,255,255,.68);--line:rgba(30,22,12,.18);--dot:rgba(30,22,12,.10);color-scheme:light}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{min-height:100%;background:radial-gradient(ellipse 60% 50% at 12% 8%,rgba(124,104,240,.20),transparent 60%),radial-gradient(ellipse 55% 50% at 92% 92%,rgba(255,138,76,.14),transparent 60%),var(--bg);background-attachment:fixed;color:var(--ink);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;transition:color .4s}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(var(--dot) 1px,transparent 1.3px);background-size:30px 30px;-webkit-mask-image:radial-gradient(ellipse 85% 75% at 50% 40%,#000,transparent);mask-image:radial-gradient(ellipse 85% 75% at 50% 40%,#000,transparent);z-index:0}
+p{color:var(--mut);line-height:1.6}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--cu);color:#190B03}
+:focus-visible{outline:2px solid var(--aq);outline-offset:3px}
+.sidebar{position:fixed;left:0;top:0;width:260px;height:100vh;background:rgba(7,10,18,.92);backdrop-filter:blur(20px);border-right:1px solid var(--line);display:flex;flex-direction:column;z-index:100;transition:transform .3s}
+[data-theme=light] .sidebar{background:rgba(245,240,230,.92)}
+.sb-logo{display:flex;align-items:center;gap:10px;padding:24px 20px 20px;font:300 20px Outfit,sans-serif;text-decoration:none;color:var(--ink)}
+.sb-ring{width:20px;height:20px;border-radius:50%;border:3px solid var(--cu);border-right-color:var(--aq);border-bottom-color:var(--vi);flex-shrink:0;animation:rot 3s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.sb-nav{flex:1;padding:8px 12px;display:flex;flex-direction:column;gap:4px}
+.sb-item{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;font:500 13px Inter,sans-serif;color:var(--mut);transition:all .2s;border-left:2px solid transparent;text-decoration:none}
+.sb-item:hover{color:var(--ink);background:var(--glass)}
+.sb-item.active{color:var(--ink);background:linear-gradient(90deg,rgba(255,154,92,.18),transparent);border-left-color:var(--cu)}
+.sb-item svg{width:18px;height:18px;flex-shrink:0;opacity:.7}
+.sb-item.active svg{opacity:1}
+.sb-user{padding:16px 20px;border-top:1px solid var(--line);display:flex;align-items:center;gap:12px}
+.sb-av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--cu),var(--vi));display:flex;align-items:center;justify-content:center;font:300 14px Outfit,sans-serif;color:#fff;flex-shrink:0}
+.sb-name{font:300 13px Outfit,sans-serif;color:var(--ink)}
+.sb-role{font:500 10px 'DM Mono',monospace;letter-spacing:.1em;color:var(--aq);text-transform:uppercase}
+.app-main{margin-left:260px;min-height:100vh;position:relative;z-index:1}
+.app-header{position:sticky;top:0;height:64px;background:rgba(7,10,18,.7);backdrop-filter:blur(16px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 32px;z-index:50;transition:background .4s}
+[data-theme=light] .app-header{background:rgba(245,240,230,.7)}
+.breadcrumb{font:500 11px 'DM Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.breadcrumb span{color:var(--ink)}
+.hdr-right{display:flex;align-items:center;gap:12px}
+.tg{font:500 11px 'DM Mono',monospace;letter-spacing:.1em;text-transform:uppercase;background:none;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:0 14px;min-height:36px;cursor:pointer;transition:border-color .2s}
+.tg:hover{border-color:var(--cu)}
+.mb-btn{display:none;background:none;border:0;color:var(--ink);cursor:pointer;padding:4px}
+.page-content{padding:28px 32px}
+.card{background:var(--glass);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.10);margin-bottom:16px}
+.kicker{font:500 11px 'DM Mono',monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--aq);display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.kicker::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--aq);box-shadow:0 0 10px var(--aq);display:block}
+h2{font:300 30px Outfit,sans-serif;letter-spacing:-.03em;color:var(--ink);margin-bottom:4px}
+h3{font:300 18px Outfit,sans-serif;letter-spacing:-.02em;color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 20px;border-radius:999px;font:500 13px Inter,sans-serif;border:0;cursor:pointer;transition:all .2s}
+.btn-primary{background:linear-gradient(180deg,#FFC48F,#FF7A3D);color:#190B03}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(242,105,42,.4)}
+.btn-ghost{background:none;border:1px solid var(--line);color:var(--mut)}
+.btn-ghost:hover{border-color:var(--cu);color:var(--ink)}
+
+/* ── Split layout ── */
+.split{display:grid;grid-template-columns:2fr 3fr;gap:20px;align-items:start}
+
+/* ── Scenario cards ── */
+.sc-card{background:var(--glass);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:12px;transition:border-color .2s}
+.sc-card:hover{border-color:rgba(255,154,92,.3)}
+.sc-header{display:flex;align-items:center;gap:10px;padding:14px 18px;cursor:pointer;user-select:none}
+.sc-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.sc-name{font:400 15px Inter,sans-serif;color:var(--ink);flex:1}
+.sc-badges{display:flex;gap:6px;flex-shrink:0}
+.sc-badge{font:500 10px 'DM Mono',monospace;letter-spacing:.08em;padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mut)}
+.sc-chevron{transition:transform .3s;color:var(--mut);font-size:12px}
+.sc-card.expanded .sc-chevron{transform:rotate(180deg)}
+.sc-body{display:none;padding:0 18px 18px;border-top:1px solid var(--line)}
+.sc-card.expanded .sc-body{display:block}
+.sc-lever{margin-top:14px}
+.sc-lever label{display:flex;justify-content:space-between;font:500 10px 'DM Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin-bottom:6px}
+.sc-lever label b{color:var(--ink)}
+.sc-lever input[type=range]{width:100%;accent-color:var(--cu)}
+.sc-chips{display:flex;gap:6px;margin-top:8px}
+.sc-chip{font:500 10px 'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase;padding:5px 12px;border-radius:999px;border:1px solid var(--line);cursor:pointer;color:var(--mut);transition:all .2s}
+.sc-chip.sel{border-color:var(--cu);color:var(--cu);background:rgba(255,154,92,.08)}
+.sc-results{display:flex;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.sc-result-item{flex:1;text-align:center}
+.sc-result-val{font:300 20px Outfit,sans-serif}
+.sc-result-lbl{font:500 9px 'DM Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin-top:2px}
+.sc-actions{display:flex;gap:6px;margin-top:12px}
+.sc-action{background:none;border:1px solid var(--line);border-radius:8px;padding:5px 10px;font:500 10px 'DM Mono',monospace;letter-spacing:.06em;color:var(--mut);cursor:pointer;transition:all .2s}
+.sc-action:hover{border-color:var(--cu);color:var(--cu)}
+
+/* ── AI rec ── */
+.ai-rec{background:rgba(183,166,255,.06);border:1px solid rgba(183,166,255,.25);border-radius:18px;padding:18px;margin-top:4px}
+.ai-rec-title{font:500 14px Inter,sans-serif;color:var(--vi);margin-bottom:8px}
+.ai-rec-text{font:400 13px Inter,sans-serif;color:var(--mut);margin-bottom:12px}
+.conf-bar-bg{height:4px;border-radius:2px;background:var(--line);overflow:hidden;margin-bottom:12px}
+.conf-bar{height:100%;border-radius:2px;background:var(--aq);transition:width .6s}
+
+/* ── Tabs ── */
+.tab-bar{display:flex;gap:2px;margin-bottom:16px;background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:4px}
+.tab-btn{flex:1;padding:8px 10px;border-radius:10px;border:0;background:none;font:500 11px 'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);cursor:pointer;transition:all .2s}
+.tab-btn.active{background:var(--ink);color:var(--bg)}
+[data-theme=light] .tab-btn.active{background:var(--ink);color:var(--bg)}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+
+/* ── Bar chart ── */
+.chart-wrap{padding:16px 0 0}
+.chart-title{font:300 15px Outfit,sans-serif;color:var(--ink);margin-bottom:16px}
+.chart-area{position:relative;height:220px;display:flex;align-items:flex-end;gap:24px;padding:0 0 32px;border-bottom:1px solid var(--line)}
+.bar-group{display:flex;gap:5px;align-items:flex-end;flex:1}
+.bar-col{display:flex;flex-direction:column;align-items:center;gap:0;flex:1}
+.bar{border-radius:6px 6px 0 0;width:100%;transition:height .6s cubic-bezier(.4,0,.2,1);position:relative;cursor:pointer}
+.bar:hover::after{content:attr(data-val);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:4px 8px;font:500 10px 'DM Mono',monospace;white-space:nowrap;color:var(--ink)}
+.bar-co2{background:var(--cu)}
+.bar-energy{background:var(--vi)}
+.bar-label{font:500 10px 'DM Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);text-align:center;position:absolute;bottom:-24px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:9px}
+.chart-legend{display:flex;gap:16px;margin-top:12px;justify-content:center}
+.leg-item{display:flex;align-items:center;gap:6px;font:500 10px 'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.leg-dot{width:10px;height:10px;border-radius:3px}
+
+/* ── SVG radar ── */
+.radar-wrap{display:flex;justify-content:center;padding:16px 0}
+.radar-wrap svg{width:100%;max-width:360px}
+
+/* ── Scatter ── */
+.scatter-wrap{position:relative;overflow:visible}
+.scatter-wrap svg{width:100%;height:280px}
+
+/* ── Comparison table ── */
+.comp-table{width:100%;border-collapse:collapse;font-size:13px}
+.comp-table th{font:500 10px 'DM Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);padding:10px 14px;text-align:left;border-bottom:1px solid var(--line)}
+.comp-table td{padding:10px 14px;border-bottom:1px solid var(--line);font:400 13px 'DM Mono',monospace;color:var(--mut)}
+.comp-table td:first-child{color:var(--ink);font-size:12px}
+.comp-table tr:last-child td{border-bottom:0}
+.comp-best{background:rgba(94,242,192,.10)!important;color:var(--aq)!important;font-weight:600}
+.delta-pos{font:500 10px 'DM Mono',monospace;color:var(--aq);display:inline-block;margin-left:4px}
+.delta-neg{font:500 10px 'DM Mono',monospace;color:var(--err);display:inline-block;margin-left:4px}
+.sc-action.pinned{border-color:var(--aq);color:var(--aq);background:rgba(94,242,192,.08)}
+.sb-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99}
+body.sb-open .sb-overlay{display:block}
+.toast{position:fixed;bottom:24px;right:24px;z-index:210;background:var(--glass);backdrop-filter:blur(16px);border:1px solid var(--aq);border-radius:14px;padding:12px 18px;font:500 12px 'DM Mono',monospace;color:var(--aq);letter-spacing:.06em;opacity:0;transform:translateY(10px);transition:all .3s;pointer-events:none}
+.toast.show{opacity:1;transform:none}
+
+/* ── AI rec badge ── */
+.ai-badge{display:inline-flex;align-items:center;gap:4px;font:500 9px 'DM Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--aq);background:rgba(94,242,192,.12);border:1px solid rgba(94,242,192,.3);border-radius:999px;padding:2px 8px;margin-left:6px}
+
+@media(max-width:900px){
+  .sidebar{transform:translateX(-260px)}
+  body.sb-open .sidebar{transform:translateX(0)}
+  .app-main{margin-left:0}
+  .mb-btn{display:flex}
+  .split{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="sb-overlay" onclick="document.body.classList.remove('sb-open')"></div>
+<aside class="sidebar">
+  <a class="sb-logo" href="dashboard.html"><span class="sb-ring"></span>CircuLCA</a>
+  <nav class="sb-nav">
+    <a class="sb-item" href="dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</a>
+    <a class="sb-item" href="data-input.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M12 11v6m-3-3h6"/></svg>Data Input</a>
+    <a class="sb-item active" href="scenario.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="currentColor"/><circle cx="16" cy="12" r="2" fill="currentColor"/><circle cx="10" cy="18" r="2" fill="currentColor"/></svg>Scenario Manager</a>
+    <a class="sb-item" href="reports.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 3v18h18"/><path d="m7 16 4-8 4 4 4-6"/></svg>Reports</a>
+    <a class="sb-item" href="assistant.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 10h.01M12 10h.01M16 10h.01"/></svg>AI Assistant</a>
+    <a class="sb-item" href="settings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Settings</a>
+  </nav>
+  <div class="sb-user"><div class="sb-av">PS</div><div><div class="sb-name">Priya Sharma</div><div class="sb-role">Analyst</div></div></div>
+</aside>
+
+<div class="app-main">
+  <header class="app-header">
+    <div style="display:flex;align-items:center;gap:14px">
+      <button class="mb-btn" id="mb" onclick="document.body.classList.toggle('sb-open')" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg></button>
+      <div class="breadcrumb">CircuLCA / <span>Scenario Manager</span></div>
+    </div>
+    <div class="hdr-right">
+      <button class="tg" id="th">Light</button>
+    </div>
+  </header>
+
+  <div class="page-content">
+    <!-- Page header -->
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:24px;flex-wrap:wrap;gap:12px">
+      <div>
+        <div class="kicker">What-If Optimizer</div>
+        <h2>Scenario Comparison</h2>
+        <p style="font:500 11px 'DM Mono',monospace;letter-spacing:.1em;margin-top:4px">Aluminium Primary+Secondary · GITAM Plant 2024 · ReCiPe 2016</p>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-ghost" onclick="exportComparison()">Export Comparison</button>
+        <button class="btn btn-primary" onclick="addScenario()">+ New Scenario</button>
+      </div>
+    </div>
+
+    <!-- Split -->
+    <div class="split">
+      <!-- LEFT: Controls -->
+      <div id="scList">
+        <div id="scCards"></div>
+
+        <!-- AI Recommendation -->
+        <div class="ai-rec" id="aiRecCard">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+            <span style="font-size:16px">✦</span>
+            <div class="ai-rec-title" style="margin:0">AI Recommendation</div>
+          </div>
+          <div class="ai-rec-text" id="aiRecText">Combined Pathway reduces CO₂ by <strong style="color:var(--aq)">41%</strong> at only <strong style="color:var(--vi)">+10% cost premium</strong>. Best balance of impact, circularity and feasibility.</div>
+          <div style="font:500 10px 'DM Mono',monospace;letter-spacing:.1em;color:var(--mut);text-transform:uppercase;margin-bottom:6px" id="aiRecConf">Confidence: 87%</div>
+          <div class="conf-bar-bg"><div class="conf-bar" id="aiRecBar" style="width:87%"></div></div>
+          <button class="btn btn-ghost" style="width:100%;border-color:rgba(183,166,255,.4);color:var(--vi)" onclick="applyPlan()">Apply to production plan →</button>
+        </div>
+      </div>
+
+      <!-- RIGHT: Visualization -->
+      <div class="card" style="position:sticky;top:80px">
+        <div class="tab-bar">
+          <button class="tab-btn active" onclick="showTab('t1',this)">Impact Chart</button>
+          <button class="tab-btn" onclick="showTab('t2',this)">Radar</button>
+          <button class="tab-btn" onclick="showTab('t3',this)">Cost vs Impact</button>
+          <button class="tab-btn" onclick="showTab('t4',this)">Table</button>
+        </div>
+
+        <!-- Tab 1: Impact chart -->
+        <div class="tab-panel active" id="t1">
+          <div class="chart-title">Environmental Impact Across Scenarios</div>
+          <div class="chart-area" id="chartArea"></div>
+          <div class="chart-legend">
+            <div class="leg-item"><div class="leg-dot" style="background:var(--cu)"></div>CO₂ (kg/kg)</div>
+            <div class="leg-item"><div class="leg-dot" style="background:var(--vi)"></div>Energy Index</div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Radar -->
+        <div class="tab-panel" id="t2">
+          <div class="chart-title">Circularity Performance Radar</div>
+          <div class="radar-wrap">
+            <svg id="radarSvg" viewBox="-195 -150 390 300" xmlns="http://www.w3.org/2000/svg"></svg>
+          </div>
+          <div class="chart-legend">
+            <div class="leg-item"><div class="leg-dot" style="background:var(--cu)"></div>Baseline</div>
+            <div class="leg-item"><div class="leg-dot" style="background:var(--aq)"></div><span id="radarBestLbl">Combined Pathway</span></div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Scatter -->
+        <div class="tab-panel" id="t3">
+          <div class="chart-title">Cost vs CO₂ Trade-off</div>
+          <div class="scatter-wrap">
+            <svg id="scatterSvg" viewBox="0 0 500 280" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:280px"></svg>
+          </div>
+        </div>
+
+        <!-- Tab 4: Table -->
+        <div class="tab-panel" id="t4">
+          <div class="chart-title">Comparison Table</div>
+          <div style="overflow-x:auto">
+            <table class="comp-table" id="compTable"></table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast">✓ Updated</div>
+
+<script>
+(function(){
+  var de=document.documentElement,th=document.getElementById('th');
+  function setT(l){
+    de.setAttribute('data-theme',l?'light':'dark');
+    th.textContent=l?'Dark':'Light';
+    try{localStorage.setItem('circulca_theme',l?'light':'dark');}catch(e){}
+  }
+  var savedT=null;
+  try{savedT=localStorage.getItem('circulca_theme');}catch(e){}
+  setT(savedT?savedT==='light':matchMedia('(prefers-color-scheme: light)').matches);
+  th.onclick=function(){setT(de.getAttribute('data-theme')!=='light')};
+
+  try{
+    var u=JSON.parse(localStorage.getItem('circulca_user')||'null');
+    if(u&&u.name){
+      var pts=u.name.trim().split(/\s+/);
+      document.querySelector('.sb-av').textContent=(pts[0][0]+(pts[1]?pts[1][0]:'')).toUpperCase();
+      document.querySelector('.sb-name').textContent=u.name;
+      if(u.role)document.querySelector('.sb-role').textContent=u.role;
+    }
+  }catch(e){}
+
+  function showToast(msg){
+    var t=document.getElementById('toast');
+    t.textContent='✓ '+msg;
+    t.classList.add('show');
+    setTimeout(function(){t.classList.remove('show');},2800);
+  }
+
+  /* Scenarios state */
+  var palette=['#888','var(--cu)','var(--vi)','var(--aq)','#5BBCD6','#F5C842'];
+  var scenarios=[
+    {id:1,name:'Baseline',rc:42,re:20,rr:68,mode:'Rail',expanded:true,pinned:false,ai:false,color:'#888'},
+    {id:2,name:'More Recycled',rc:70,re:20,rr:68,mode:'Rail',expanded:false,pinned:false,ai:false,color:'var(--cu)'},
+    {id:3,name:'Cleaner Energy',rc:42,re:60,rr:68,mode:'Rail',expanded:false,pinned:false,ai:false,color:'var(--vi)'},
+    {id:4,name:'Combined Pathway',rc:70,re:60,rr:80,mode:'Rail',expanded:false,pinned:false,ai:true,color:'var(--aq)'}
+  ];
+  var nextId=5;
+
+  function calcMetrics(s){
+    var modeDelta={Road:0.65,Rail:0,Sea:-0.25}[s.mode]||0;
+    var modeCost={Road:1,Rail:0,Sea:-1}[s.mode]||0;
+    var co2=Math.round((9.64 - s.rc*0.036 - s.re*0.038 - s.rr*0.008 + modeDelta)*10)/10;
+    co2=Math.max(1.5,Math.min(12.0,co2));
+    var ci=Math.round(Math.min(98,25+s.rc*0.58+s.re*0.08+s.rr*0.18));
+    var cost=Math.round(95+s.rc*0.06+s.re*0.14+s.rr*0.03+modeCost);
+    var energy=Math.round(Math.max(4.5,(17.8-s.rc*0.095-s.re*0.025)*10)/10*10)/10;
+    var water=Math.round(Math.max(1.2,(3.8-s.rc*0.017-s.rr*0.004)*10)/10*10)/10;
+    var waste=Math.round(Math.max(0.15,(1.15-s.rc*0.006-s.rr*0.004)*100)/100*10)/10;
+    return {co2:co2,ci:ci,cost:cost,energy:energy,water:water,waste:waste};
+  }
+
+  function esc(str){return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+  function renderCards(){
+    var wrap=document.getElementById('scCards');
+    wrap.innerHTML=scenarios.map(function(s){
+      var m=calcMetrics(s);
+      var badges='<div class="sc-badge" id="s'+s.id+'co2">CO₂ '+m.co2+'</div><div class="sc-badge" id="s'+s.id+'ci">Circ '+m.ci+'</div><div class="sc-badge" id="s'+s.id+'cost">Cost '+m.cost+'%</div>';
+      var chips=['Road','Rail','Sea'].map(function(md){
+        return '<div class="sc-chip'+(s.mode===md?' sel':'')+'" onclick="setMode('+s.id+',\''+md+'\')">'+md+'</div>';
+      }).join('');
+      return '<div class="sc-card'+(s.expanded?' expanded':'')+'" id="sc'+s.id+'">'+
+        '<div class="sc-header" onclick="toggleSc('+s.id+')">'+
+          '<div class="sc-dot" style="background:'+s.color+'"></div>'+
+          '<div class="sc-name">'+esc(s.name)+(s.ai?' <span class="ai-badge">AI ✦</span>':'')+'</div>'+
+          '<div class="sc-badges">'+badges+'</div>'+
+          '<div class="sc-chevron">▾</div>'+
+        '</div>'+
+        '<div class="sc-body">'+
+          '<div class="sc-lever"><label>Recycled content <b id="s'+s.id+'rc-v">'+s.rc+'%</b></label><input type="range" min="0" max="100" value="'+s.rc+'" oninput="updateSc('+s.id+',\'rc\',this.value)"></div>'+
+          '<div class="sc-lever"><label>Renewable energy <b id="s'+s.id+'re-v">'+s.re+'%</b></label><input type="range" min="0" max="100" value="'+s.re+'" oninput="updateSc('+s.id+',\'re\',this.value)"></div>'+
+          '<div class="sc-lever"><label>Recovery rate <b id="s'+s.id+'rr-v">'+s.rr+'%</b></label><input type="range" min="0" max="100" value="'+s.rr+'" oninput="updateSc('+s.id+',\'rr\',this.value)"></div>'+
+          '<div class="sc-lever"><label style="margin-bottom:8px">Transport mode</label><div class="sc-chips">'+chips+'</div></div>'+
+          '<div class="sc-results">'+
+            '<div class="sc-result-item"><div class="sc-result-val" id="s'+s.id+'co2-r" style="color:var(--cu)">'+m.co2+'</div><div class="sc-result-lbl">kg CO₂/kg</div></div>'+
+            '<div class="sc-result-item"><div class="sc-result-val" id="s'+s.id+'ci-r" style="color:var(--aq)">'+m.ci+'</div><div class="sc-result-lbl">Circularity</div></div>'+
+            '<div class="sc-result-item"><div class="sc-result-val" id="s'+s.id+'cost-r" style="color:var(--vi)">'+m.cost+'%</div><div class="sc-result-lbl">Cost Index</div></div>'+
+          '</div>'+
+          '<div class="sc-actions">'+
+            '<button class="sc-action'+(s.pinned?' pinned':'')+'" onclick="togglePin('+s.id+')">'+(s.pinned?'★ Pinned':'☆ Pin')+'</button>'+
+            '<button class="sc-action" onclick="dupScenario('+s.id+')">Duplicate</button>'+
+            (scenarios.length>2&&s.id!==1?'<button class="sc-action" onclick="delScenario('+s.id+')" style="margin-left:auto;color:var(--err);border-color:rgba(255,122,122,.35)">Delete</button>':'')+
+          '</div>'+
+        '</div></div>';
+    }).join('');
+  }
+
+  window.showTab=function(id,btn){
+    document.querySelectorAll('.tab-panel').forEach(function(p){p.classList.remove('active')});
+    document.querySelectorAll('.tab-btn').forEach(function(b){b.classList.remove('active')});
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+    renderActiveViz();
+  };
+
+  window.toggleSc=function(id){
+    var s=scenarios.find(function(x){return x.id===id;});
+    if(!s)return;
+    s.expanded=!s.expanded;
+    document.getElementById('sc'+id).classList.toggle('expanded',s.expanded);
+  };
+
+  window.setMode=function(id,mode){
+    var s=scenarios.find(function(x){return x.id===id;});
+    if(!s)return;
+    s.mode=mode;
+    renderCards();
+    updateAll();
+  };
+
+  window.updateSc=function(id,k,v){
+    var s=scenarios.find(function(x){return x.id===id;});
+    if(!s)return;
+    s[k]=parseInt(v,10);
+    document.getElementById('s'+id+k+'-v').textContent=v+'%';
+    var m=calcMetrics(s);
+    document.getElementById('s'+id+'co2-r').textContent=m.co2;
+    document.getElementById('s'+id+'ci-r').textContent=m.ci;
+    document.getElementById('s'+id+'cost-r').textContent=m.cost+'%';
+    document.getElementById('s'+id+'co2').textContent='CO₂ '+m.co2;
+    document.getElementById('s'+id+'ci').textContent='Circ '+m.ci;
+    document.getElementById('s'+id+'cost').textContent='Cost '+m.cost+'%';
+    updateAll();
+  };
+
+  window.togglePin=function(id){
+    var s=scenarios.find(function(x){return x.id===id;});
+    if(!s)return;
+    s.pinned=!s.pinned;
+    renderCards();
+    showToast(s.pinned?s.name+' pinned to top comparison':s.name+' unpinned');
+  };
+
+  window.dupScenario=function(id){
+    var s=scenarios.find(function(x){return x.id===id;});
+    if(!s)return;
+    var nid=nextId++;
+    scenarios.push({id:nid,name:s.name+' Copy',rc:s.rc,re:s.re,rr:s.rr,mode:s.mode,expanded:true,pinned:false,ai:false,color:palette[(nid-1)%palette.length]});
+    renderCards();
+    updateAll();
+    showToast('Duplicated '+s.name);
+  };
+
+  window.delScenario=function(id){
+    scenarios=scenarios.filter(function(x){return x.id!==id;});
+    renderCards();
+    updateAll();
+    showToast('Scenario removed');
+  };
+
+  window.addScenario=function(){
+    var nid=nextId++;
+    scenarios.forEach(function(s){s.expanded=false;});
+    scenarios.push({id:nid,name:'Custom Pathway '+(nid-4),rc:60,re:50,rr:75,mode:'Rail',expanded:true,pinned:false,ai:false,color:palette[(nid-1)%palette.length]});
+    renderCards();
+    updateAll();
+    showToast('Added Custom Pathway');
+  };
+
+  function getBestScenario(){
+    var base=calcMetrics(scenarios[0]);
+    var pool=scenarios.length>1?scenarios.slice(1):scenarios;
+    return pool.reduce(function(best,s){
+      var m=calcMetrics(s), bm=calcMetrics(best);
+      var sc=(base.co2-m.co2)*8+m.ci*0.4-Math.max(0,m.cost-100)*0.5;
+      var bsc=(base.co2-bm.co2)*8+bm.ci*0.4-Math.max(0,bm.cost-100)*0.5;
+      return sc>bsc?s:best;
+    },pool[0]);
+  }
+
+  function updateAiRec(){
+    var base=calcMetrics(scenarios[0]);
+    var best=getBestScenario();
+    var bm=calcMetrics(best);
+    var red=Math.max(0,Math.round((base.co2-bm.co2)/base.co2*100));
+    var cdiff=bm.cost-base.cost;
+    var ctxt=(cdiff>=0?'+':'')+cdiff+'% cost delta';
+    var conf=Math.min(95,Math.max(72,Math.round(74+best.rc*0.1+best.rr*0.08)));
+    document.getElementById('aiRecText').innerHTML='<strong style="color:var(--ink)">'+esc(best.name)+'</strong> reduces CO₂ by <strong style="color:var(--aq)">'+red+'%</strong> ('+bm.co2+' kg/kg) at <strong style="color:var(--vi)">'+ctxt+'</strong> and hits <strong style="color:var(--aq)">'+bm.ci+'/100</strong> circularity.';
+    document.getElementById('aiRecConf').textContent='Confidence: '+conf+'%';
+    document.getElementById('aiRecBar').style.width=conf+'%';
+  }
+
+  function drawBars(){
+    var area=document.getElementById('chartArea');
+    var maxH=160,maxCo2=11;
+    area.innerHTML='';
+    scenarios.forEach(function(s){
+      var m=calcMetrics(s);
+      var grp=document.createElement('div');
+      grp.className='bar-group';
+      grp.style.position='relative';
+      var co2h=Math.round((m.co2/maxCo2)*maxH);
+      var enh=Math.round((m.energy/18)*maxH);
+      var b1=document.createElement('div');
+      b1.className='bar bar-co2';
+      b1.style.height='0px';
+      b1.setAttribute('data-val',m.co2+' kg CO₂/kg');
+      var b2=document.createElement('div');
+      b2.className='bar bar-energy';
+      b2.style.height='0px';
+      b2.setAttribute('data-val',m.energy+' kWh/kg');
+      var lbl=document.createElement('div');
+      lbl.className='bar-label';
+      lbl.textContent=s.name.length>11?s.name.slice(0,10)+'…':s.name;
+      grp.appendChild(b1);grp.appendChild(b2);grp.appendChild(lbl);
+      area.appendChild(grp);
+      setTimeout(function(){b1.style.height=co2h+'px';b2.style.height=enh+'px';},40);
+    });
+  }
+
+  function drawRadar(){
+    var svg=document.getElementById('radarSvg');
+    var b=scenarios[0], best=getBestScenario();
+    document.getElementById('radarBestLbl').textContent=best.name;
+    function ptsFor(s){
+      var m=calcMetrics(s);
+      var vals=[s.rc, s.rr, Math.min(98,s.rc*0.7+s.rr*0.25), Math.min(98,s.rr*0.95), Math.min(98,55+s.rc*0.35), Math.min(98,s.rc*0.85+s.re*0.15)];
+      var rMax=80;
+      return vals.map(function(v,idx){
+        var ang=-Math.PI/2+idx*(Math.PI/3);
+        var r=(v/100)*rMax;
+        return Math.round(Math.cos(ang)*r)+','+Math.round(Math.sin(ang)*r);
+      }).join(' ');
+    }
+    var rings=[80,60,40,20].map(function(r){
+      var p=[0,1,2,3,4,5].map(function(i){
+        var a=-Math.PI/2+i*(Math.PI/3);
+        return Math.round(Math.cos(a)*r)+','+Math.round(Math.sin(a)*r);
+      }).join(' ');
+      return '<polygon points="'+p+'" fill="none" stroke="var(--line)" stroke-opacity=".55" stroke-width="1"/>';
+    }).join('');
+    var axes=[0,1,2,3,4,5].map(function(i){
+      var a=-Math.PI/2+i*(Math.PI/3);
+      return '<line x1="0" y1="0" x2="'+Math.round(Math.cos(a)*80)+'" y2="'+Math.round(Math.sin(a)*80)+'" stroke="var(--line)" stroke-opacity=".7" stroke-width="1"/>';
+    }).join('');
+    svg.innerHTML=rings+axes+
+      '<polygon points="'+ptsFor(b)+'" fill="rgba(255,154,92,.18)" stroke="var(--cu)" stroke-width="1.8"/>'+
+      '<polygon points="'+ptsFor(best)+'" fill="rgba(94,242,192,.18)" stroke="var(--aq)" stroke-width="1.8"/>'+
+      '<text x="0" y="-92" text-anchor="middle" fill="var(--mut)" font-size="10" font-family="DM Mono">Recycled Content</text>'+
+      '<text x="82" y="-44" text-anchor="start" fill="var(--mut)" font-size="10" font-family="DM Mono">Recovery Rate</text>'+
+      '<text x="82" y="48" text-anchor="start" fill="var(--mut)" font-size="10" font-family="DM Mono">Reuse Potential</text>'+
+      '<text x="0" y="98" text-anchor="middle" fill="var(--mut)" font-size="10" font-family="DM Mono">EOL Quality</text>'+
+      '<text x="-82" y="48" text-anchor="end" fill="var(--mut)" font-size="10" font-family="DM Mono">Mat. Efficiency</text>'+
+      '<text x="-82" y="-44" text-anchor="end" fill="var(--mut)" font-size="10" font-family="DM Mono">Virgin Offset</text>';
+  }
+
+  function drawScatter(){
+    var svg=document.getElementById('scatterSvg');
+    var best=getBestScenario();
+    var dots=scenarios.map(function(s){
+      var m=calcMetrics(s);
+      var x=Math.max(80,Math.min(450,220+(m.cost-100)*16));
+      var y=Math.max(30,Math.min(230,240-((m.co2-2)/9)*200));
+      var isBest=s.id===best.id;
+      var c=s.color==='#888'?'var(--cu)':s.color;
+      return (isBest?'<circle cx="'+x+'" cy="'+y+'" r="15" fill="rgba(94,242,192,.15)" stroke="var(--aq)" stroke-width="1"/>':'')+
+        '<circle cx="'+x+'" cy="'+y+'" r="8" fill="'+c+'" opacity=".95"/>'+
+        '<text x="'+(x+(x>360?-12:12))+'" y="'+(y+4)+'" text-anchor="'+(x>360?'end':'start')+'" fill="'+c+'" font-size="10" font-family="DM Mono">'+esc(s.name)+' ('+m.co2+')</text>';
+    }).join('');
+    svg.innerHTML=
+      '<line x1="60" y1="20" x2="60" y2="240" stroke="var(--line)" stroke-width="1"/>'+
+      '<line x1="60" y1="240" x2="465" y2="240" stroke="var(--line)" stroke-width="1"/>'+
+      '<text x="50" y="45" text-anchor="end" fill="var(--mut)" font-size="10" font-family="DM Mono">9.0</text>'+
+      '<text x="50" y="100" text-anchor="end" fill="var(--mut)" font-size="10" font-family="DM Mono">7.0</text>'+
+      '<text x="50" y="155" text-anchor="end" fill="var(--mut)" font-size="10" font-family="DM Mono">5.0</text>'+
+      '<text x="50" y="210" text-anchor="end" fill="var(--mut)" font-size="10" font-family="DM Mono">3.0</text>'+
+      '<text x="18" y="135" text-anchor="middle" fill="var(--mut)" font-size="10" font-family="DM Mono" transform="rotate(-90,18,135)">CO₂ kg/kg</text>'+
+      '<text x="140" y="258" text-anchor="middle" fill="var(--mut)" font-size="10" font-family="DM Mono">95%</text>'+
+      '<text x="220" y="258" text-anchor="middle" fill="var(--mut)" font-size="10" font-family="DM Mono">100%</text>'+
+      '<text x="300" y="258" text-anchor="middle" fill="var(--mut)" font-size="10" font-family="DM Mono">105%</text>'+
+      '<text x="380" y="258" text-anchor="middle" fill="var(--mut)" font-size="10" font-family="DM Mono">110%</text>'+
+      '<text x="260" y="274" text-anchor="middle" fill="var(--mut)" font-size="10" font-family="DM Mono">Cost Index</text>'+
+      '<line x1="60" y1="45" x2="465" y2="45" stroke="var(--line)" stroke-opacity=".35" stroke-dasharray="4,4"/>'+
+      '<line x1="60" y1="100" x2="465" y2="100" stroke="var(--line)" stroke-opacity=".35" stroke-dasharray="4,4"/>'+
+      '<line x1="60" y1="155" x2="465" y2="155" stroke="var(--line)" stroke-opacity=".35" stroke-dasharray="4,4"/>'+
+      '<rect x="330" y="140" width="120" height="75" rx="8" fill="rgba(94,242,192,.06)" stroke="rgba(94,242,192,.35)" stroke-dasharray="4,3"/>'+
+      '<text x="390" y="133" text-anchor="middle" fill="var(--aq)" font-size="9" font-family="DM Mono">sweet spot</text>'+
+      dots;
+  }
+
+  function drawTable(){
+    var tbl=document.getElementById('compTable');
+    var ms=scenarios.map(calcMetrics);
+    var base=ms[0];
+    var hdr='<thead><tr><th>Metric</th>'+scenarios.map(function(s){return '<th>'+esc(s.name)+'</th>';}).join('')+'</tr></thead>';
+    var rows=[
+      {label:'CO₂ (kg/kg)',key:'co2',min:true},
+      {label:'Circularity (/100)',key:'ci',min:false},
+      {label:'Energy (kWh/kg)',key:'energy',min:true},
+      {label:'Water (L/kg)',key:'water',min:true},
+      {label:'Waste (kg/kg)',key:'waste',min:true},
+      {label:'Cost Index',key:'cost',min:true,pct:true}
+    ];
+    var body='<tbody>'+rows.map(function(r){
+      var vals=ms.map(function(m){return m[r.key];});
+      var bestV=r.min?Math.min.apply(null,vals):Math.max.apply(null,vals);
+      var cells=ms.map(function(m,idx){
+        var v=m[r.key], disp=v+(r.pct?'%':'');
+        var isBest=v===bestV;
+        var delta='';
+        if(idx>0&&!r.pct&&r.key!=='ci'){
+          var d=Math.round((v-base[r.key])/base[r.key]*100);
+          if(d!==0)delta=' <span class="'+(d<0?'delta-pos':'delta-neg')+'">'+(d<0?'↓':'↑')+Math.abs(d)+'%</span>';
+        }else if(idx>0&&r.key==='ci'){
+          var dc=v-base.ci;
+          if(dc!==0)delta=' <span class="'+(dc>0?'delta-pos':'delta-neg')+'">'+(dc>0?'+':'')+dc+'</span>';
+        }else if(idx>0&&r.pct){
+          var dp=v-base.cost;
+          if(dp!==0)delta=' <span class="'+(dp<=0?'delta-pos':'delta-neg')+'">'+(dp>0?'+':'')+dp+'%</span>';
+        }
+        return '<td'+(isBest?' class="comp-best"':'')+'>'+disp+delta+'</td>';
+      }).join('');
+      return '<tr><td>'+r.label+'</td>'+cells+'</tr>';
+    }).join('')+'</tbody>';
+    tbl.innerHTML=hdr+body;
+  }
+
+  function renderActiveViz(){
+    if(document.getElementById('t1').classList.contains('active'))drawBars();
+    if(document.getElementById('t2').classList.contains('active'))drawRadar();
+    if(document.getElementById('t3').classList.contains('active'))drawScatter();
+    if(document.getElementById('t4').classList.contains('active'))drawTable();
+  }
+
+  function updateAll(){
+    updateAiRec();
+    renderActiveViz();
+  }
+
+  window.exportComparison=function(){
+    var lines=[['Scenario','Recycled %','Renewable %','Recovery %','Transport','CO2 (kg/kg)','Circularity (/100)','Energy (kWh/kg)','Water (L/kg)','Waste (kg/kg)','Cost Index %'].join(',')];
+    scenarios.forEach(function(s){
+      var m=calcMetrics(s);
+      lines.push(['"'+s.name.replace(/"/g,'""')+'"',s.rc,s.re,s.rr,s.mode,m.co2,m.ci,m.energy,m.water,m.waste,m.cost].join(','));
+    });
+    var blob=new Blob([lines.join('\n')],{type:'text/csv'});
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='circulca-scenario-comparison.csv';
+    a.click();
+    showToast('Exported scenario comparison CSV');
+  };
+
+  window.applyPlan=function(){
+    var best=getBestScenario();
+    var m=calcMetrics(best);
+    try{
+      localStorage.setItem('circulca_plan',JSON.stringify({scenario:best.name,co2:m.co2,ci:m.ci,cost:m.cost,ts:Date.now()}));
+    }catch(e){}
+    showToast('Applied "'+best.name+'" to production plan');
+  };
+
+  renderCards();
+  updateAiRec();
+  setTimeout(drawBars,180);
+})();
+</script>
+</body>
+</html>
