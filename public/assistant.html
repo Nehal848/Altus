@@ -1,0 +1,1549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>AI Assistant — CircuLCA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400&family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+/* ═══════════════════════════════════════════════
+   DESIGN TOKENS
+═══════════════════════════════════════════════ */
+:root {
+  --bg:#070A12;
+  --ink:#F5F0E8;
+  --mut:#B3BAC8;
+  --cu:#FF9A5C;
+  --aq:#5EF2C0;
+  --vi:#B7A6FF;
+  --glass:rgba(255,255,255,.07);
+  --line:rgba(255,255,255,.16);
+  --dot:rgba(255,255,255,.08);
+  --err:#FF7A7A;
+  color-scheme: dark;
+}
+[data-theme=light] {
+  --bg:#F5F0E6;
+  --ink:#1B1712;
+  --mut:#5A5348;
+  --cu:#D2561A;
+  --aq:#0B8F6A;
+  --vi:#6B4BEE;
+  --glass:rgba(255,255,255,.68);
+  --line:rgba(30,22,12,.18);
+  --dot:rgba(30,22,12,.06);
+  color-scheme: light;
+}
+
+/* ═══════════════════════════════════════════════
+   RESET & BASE
+═══════════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{font-size:16px;scroll-behavior:smooth;}
+body{
+  font-family:'Inter',sans-serif;
+  background:
+    radial-gradient(ellipse 60% 50% at 12% 8%,rgba(124,104,240,.20),transparent 60%),
+    radial-gradient(ellipse 55% 50% at 92% 92%,rgba(255,138,76,.14),transparent 60%),
+    var(--bg);
+  background-attachment:fixed;
+  color:var(--ink);
+  min-height:100vh;
+  overflow:hidden;
+}
+body::before{
+  content:'';
+  position:fixed;
+  inset:0;
+  background:
+    radial-gradient(var(--dot) 1px,transparent 1.3px);
+  background-size:30px 30px;
+  pointer-events:none;
+  z-index:0;
+}
+a{text-decoration:none;color:inherit;}
+button{cursor:pointer;border:none;background:none;font:inherit;}
+textarea{font:inherit;}
+img{max-width:100%;}
+
+/* ═══════════════════════════════════════════════
+   SCROLLBAR
+═══════════════════════════════════════════════ */
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px;}
+::-webkit-scrollbar-thumb:hover{background:var(--mut);}
+
+/* ═══════════════════════════════════════════════
+   TYPOGRAPHY HELPERS
+═══════════════════════════════════════════════ */
+h1,h2,h3,h4{font-family:'Outfit',sans-serif;}
+.mono{font-family:'DM Mono',monospace;}
+.serif-i{font-family:'Instrument Serif',serif;font-style:italic;}
+.kicker{
+  font-family:'DM Mono',monospace;
+  text-transform:uppercase;
+  letter-spacing:.14em;
+  font-size:11px;
+  color:var(--mut);
+}
+
+/* ═══════════════════════════════════════════════
+   CARDS
+═══════════════════════════════════════════════ */
+.card{
+  background:var(--glass);
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+  border:1px solid var(--line);
+  border-radius:20px;
+  box-shadow:0 20px 60px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.10);
+}
+
+/* ═══════════════════════════════════════════════
+   BUTTONS
+═══════════════════════════════════════════════ */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  background:linear-gradient(180deg,#FFC48F,#FF7A3D);
+  color:#190B03;
+  border-radius:999px;
+  padding:0 22px;
+  min-height:44px;
+  font-family:'Inter',sans-serif;
+  font-weight:600;
+  font-size:14px;
+  transition:opacity .2s,transform .15s;
+  white-space:nowrap;
+}
+.btn:hover{opacity:.88;transform:translateY(-1px);}
+.btn:active{transform:translateY(0);}
+.btn-g{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border:1px solid var(--line);
+  color:var(--ink);
+  border-radius:999px;
+  padding:0 22px;
+  min-height:44px;
+  font-family:'Inter',sans-serif;
+  font-weight:500;
+  font-size:13px;
+  background:var(--glass);
+  backdrop-filter:blur(10px);
+  transition:border-color .2s,background .2s,transform .15s;
+  white-space:nowrap;
+}
+.btn-g:hover{border-color:var(--cu);background:rgba(255,154,92,.08);transform:translateY(-1px);}
+
+/* ═══════════════════════════════════════════════
+   KEYFRAMES
+═══════════════════════════════════════════════ */
+@keyframes rot{to{transform:rotate(360deg);}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+@keyframes dot1{0%,80%,100%{transform:scale(0);opacity:.4;}40%{transform:scale(1);opacity:1;}}
+@keyframes dot2{0%,80%,100%{transform:scale(0);opacity:.4;}40%{transform:scale(1);opacity:1;}}
+@keyframes dot3{0%,80%,100%{transform:scale(0);opacity:.4;}40%{transform:scale(1);opacity:1;}}
+@keyframes pulseGreen{0%,100%{opacity:1;}50%{opacity:.4;}}
+@keyframes barFill{from{width:0;}to{}}
+
+/* ═══════════════════════════════════════════════
+   SIDEBAR
+═══════════════════════════════════════════════ */
+.sidebar{
+  position:fixed;
+  left:0;top:0;
+  width:260px;height:100vh;
+  background:rgba(7,10,18,.92);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  border-right:1px solid var(--line);
+  display:flex;
+  flex-direction:column;
+  z-index:100;
+  transition:transform .3s cubic-bezier(.4,0,.2,1);
+}
+[data-theme=light] .sidebar{background:rgba(245,240,230,.92);}
+[data-theme=light] .cmp-table td{border-bottom-color:var(--line);}
+[data-theme=light] .input-wrap{background:rgba(0,0,0,.04);}
+.notif-wrap{position:relative;}
+.notif-pop{display:none;position:absolute;top:calc(100% + 10px);right:0;width:270px;padding:14px;border-radius:16px;background:var(--bg);border:1px solid var(--line);box-shadow:0 20px 50px rgba(0,0,0,.45);z-index:120;}
+.notif-pop.open{display:block;}
+.notif-item{padding:8px 0;border-bottom:1px solid var(--line);font-size:12px;color:var(--ink);line-height:1.4;}
+.notif-item:last-child{border-bottom:none;}
+
+/* Logo */
+.sb-logo{
+  display:flex;align-items:center;gap:12px;
+  padding:24px 20px 20px;
+  border-bottom:1px solid var(--line);
+}
+.logo-ring{
+  width:34px;height:34px;
+  border:3px solid var(--cu);
+  border-right-color:var(--aq);
+  border-bottom-color:var(--vi);
+  border-radius:50%;
+  animation:rot 3s linear infinite;
+  flex-shrink:0;
+}
+.logo-text{
+  font-family:'Outfit',sans-serif;
+  font-weight:300;
+  font-size:18px;
+  color:var(--ink);
+  letter-spacing:.03em;
+}
+
+/* Nav */
+.sb-nav{
+  flex:1;
+  padding:16px 12px;
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  overflow-y:auto;
+}
+.nav-item{
+  display:flex;align-items:center;gap:12px;
+  padding:11px 12px;
+  border-radius:12px;
+  color:var(--mut);
+  font-family:'Inter',sans-serif;
+  font-size:14px;
+  font-weight:400;
+  transition:color .2s,background .2s;
+  position:relative;
+  border-left:2px solid transparent;
+}
+.nav-item:hover{
+  color:var(--ink);
+  background:rgba(255,255,255,.04);
+}
+.nav-item.active{
+  background:linear-gradient(90deg,rgba(255,154,92,.18),transparent);
+  border-left:2px solid var(--cu);
+  color:var(--ink);
+  border-radius:0 12px 12px 0;
+}
+.nav-item svg{flex-shrink:0;opacity:.85;}
+
+/* User card */
+.sb-user{
+  padding:16px 20px;
+  border-top:1px solid var(--line);
+  display:flex;align-items:center;gap:12px;
+}
+.user-avatar{
+  width:36px;height:36px;
+  border-radius:50%;
+  background:linear-gradient(135deg,var(--cu),var(--vi));
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Outfit',sans-serif;
+  font-weight:400;
+  font-size:12px;
+  color:#fff;
+  flex-shrink:0;
+}
+.user-info{display:flex;flex-direction:column;gap:3px;}
+.user-name{
+  font-family:'Outfit',sans-serif;
+  font-weight:300;
+  font-size:14px;
+  color:var(--ink);
+}
+.role-badge{
+  font-family:'DM Mono',monospace;
+  font-size:10px;
+  color:var(--aq);
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+
+/* ═══════════════════════════════════════════════
+   APP MAIN
+═══════════════════════════════════════════════ */
+.app-main{
+  margin-left:260px;
+  display:flex;
+  flex-direction:column;
+  height:100vh;
+  position:relative;
+  z-index:1;
+}
+
+/* ═══════════════════════════════════════════════
+   TOP HEADER
+═══════════════════════════════════════════════ */
+.topbar{
+  height:64px;
+  position:sticky;top:0;
+  background:var(--glass);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 28px;
+  z-index:50;
+  flex-shrink:0;
+}
+.breadcrumb{
+  font-family:'DM Mono',monospace;
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  font-size:11px;
+  color:var(--mut);
+  display:flex;align-items:center;gap:8px;
+}
+.breadcrumb span{color:var(--ink);}
+.topbar-right{display:flex;align-items:center;gap:12px;}
+.icon-btn{
+  width:40px;height:40px;
+  border-radius:50%;
+  background:var(--glass);
+  border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;
+  color:var(--mut);
+  transition:color .2s,border-color .2s;
+  position:relative;
+}
+.icon-btn:hover{color:var(--ink);border-color:var(--cu);}
+.notif-badge{
+  position:absolute;top:7px;right:7px;
+  width:7px;height:7px;
+  border-radius:50%;
+  background:var(--cu);
+  border:1.5px solid var(--bg);
+}
+#mb{display:none;}
+
+/* ═══════════════════════════════════════════════
+   TWO-PANEL LAYOUT
+═══════════════════════════════════════════════ */
+.two-panel{
+  display:grid;
+  grid-template-columns:280px 1fr;
+  height:calc(100vh - 64px);
+  overflow:hidden;
+}
+
+/* ═══════════════════════════════════════════════
+   LEFT CONTEXT PANEL
+═══════════════════════════════════════════════ */
+.ctx-panel{
+  background:var(--glass);
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+  border-right:1px solid var(--line);
+  padding:20px;
+  display:flex;
+  flex-direction:column;
+  gap:20px;
+  overflow-y:auto;
+}
+
+/* Subcard */
+.subcard{
+  background:var(--glass);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:14px;
+}
+
+.ctx-section-title{
+  font-family:'DM Mono',monospace;
+  text-transform:uppercase;
+  letter-spacing:.14em;
+  font-size:10px;
+  color:var(--mut);
+  margin-bottom:12px;
+}
+.project-name{
+  font-family:'Outfit',sans-serif;
+  font-weight:400;
+  font-size:15px;
+  color:var(--ink);
+  margin-bottom:8px;
+}
+.scenario-badge{
+  display:inline-flex;align-items:center;gap:5px;
+  font-family:'DM Mono',monospace;
+  font-size:10px;
+  color:var(--vi);
+  background:rgba(183,166,255,.12);
+  border:1px solid rgba(183,166,255,.25);
+  border-radius:999px;
+  padding:3px 10px;
+  margin-bottom:12px;
+}
+.dq-label{
+  font-family:'DM Mono',monospace;
+  font-size:10px;
+  color:var(--mut);
+  display:flex;justify-content:space-between;
+  margin-bottom:6px;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+}
+.dq-bar{
+  height:5px;
+  background:var(--line);
+  border-radius:999px;
+  overflow:hidden;
+}
+.dq-fill{
+  height:100%;
+  border-radius:999px;
+  background:linear-gradient(90deg,var(--aq),var(--vi));
+  animation:barFill .8s ease both;
+}
+
+/* Prompt chips */
+.chips-grid{
+  display:flex;flex-direction:column;gap:7px;
+}
+.prompt-chip{
+  font-family:'DM Mono',monospace;
+  font-size:11px;
+  color:var(--mut);
+  background:var(--glass);
+  border:1px solid var(--line);
+  border-radius:999px;
+  padding:8px 14px;
+  text-align:left;
+  transition:color .2s,border-color .2s,background .2s;
+  line-height:1.4;
+  white-space:normal;
+  word-break:break-word;
+}
+.prompt-chip:hover{
+  color:var(--cu);
+  border-color:var(--cu);
+  background:rgba(255,154,92,.07);
+}
+
+/* Recent questions */
+.recent-list{display:flex;flex-direction:column;gap:9px;}
+.recent-item{
+  font-family:'DM Mono',monospace;
+  font-size:11px;
+  color:var(--mut);
+  display:flex;align-items:flex-start;gap:7px;
+  cursor:pointer;
+  transition:color .2s;
+  line-height:1.5;
+}
+.recent-item:hover{color:var(--ink);}
+.recent-dot{
+  width:5px;height:5px;
+  border-radius:50%;
+  background:var(--vi);
+  flex-shrink:0;
+  margin-top:6px;
+}
+
+/* Model pill */
+.model-pill{
+  margin-top:auto;
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--glass);
+  border:1px solid var(--line);
+  border-radius:999px;
+  padding:8px 14px;
+}
+.model-name{
+  font-family:'DM Mono',monospace;
+  font-size:10px;
+  color:var(--mut);
+  text-transform:uppercase;
+  letter-spacing:.08em;
+}
+.status-active{
+  display:flex;align-items:center;gap:5px;
+  font-family:'DM Mono',monospace;
+  font-size:10px;
+  color:var(--aq);
+}
+.status-dot{
+  width:7px;height:7px;
+  border-radius:50%;
+  background:var(--aq);
+  animation:pulseGreen 2s ease-in-out infinite;
+}
+
+/* ═══════════════════════════════════════════════
+   CHAT PANEL (RIGHT)
+═══════════════════════════════════════════════ */
+.chat-panel{
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+
+/* Chat header */
+.chat-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 24px;
+  background:var(--glass);
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--line);
+  flex-shrink:0;
+  position:sticky;top:0;z-index:10;
+}
+.chat-title-wrap{display:flex;align-items:center;gap:10px;}
+.chat-status-dot{
+  width:9px;height:9px;
+  border-radius:50%;
+  background:var(--aq);
+  animation:pulseGreen 2s ease-in-out infinite;
+}
+.chat-title{
+  font-family:'Outfit',sans-serif;
+  font-weight:300;
+  font-size:17px;
+  color:var(--ink);
+}
+.chat-subtitle{
+  font-family:'DM Mono',monospace;
+  font-size:10px;
+  color:var(--mut);
+  text-transform:uppercase;
+  letter-spacing:.10em;
+}
+
+/* Messages area */
+.chat-messages{
+  flex:1;
+  overflow-y:auto;
+  padding:24px;
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+  scroll-behavior:smooth;
+}
+
+/* Date separator */
+.date-sep{
+  display:flex;align-items:center;gap:12px;
+  font-family:'DM Mono',monospace;
+  font-size:10px;
+  color:var(--mut);
+  text-transform:uppercase;
+  letter-spacing:.12em;
+}
+.date-sep::before,.date-sep::after{
+  content:'';flex:1;height:1px;background:var(--line);
+}
+
+/* Message bubbles */
+.msg{
+  display:flex;
+  gap:12px;
+  animation:fadeUp .3s ease both;
+  max-width:100%;
+}
+.msg.user{flex-direction:row-reverse;}
+.msg-avatar{
+  width:34px;height:34px;
+  border-radius:50%;
+  flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;
+  font-family:'Outfit',sans-serif;
+}
+.msg-avatar.ai{
+  background:linear-gradient(135deg,rgba(94,242,192,.25),rgba(183,166,255,.25));
+  border:1px solid var(--line);
+  color:var(--aq);
+  font-size:16px;
+}
+.msg-avatar.user-av{
+  background:linear-gradient(135deg,var(--cu),var(--vi));
+  color:#fff;
+}
+.bubble{
+  max-width:72%;
+  padding:14px 18px;
+  border-radius:18px;
+  font-size:14px;
+  line-height:1.65;
+  position:relative;
+}
+.bubble.ai{
+  background:var(--glass);
+  backdrop-filter:blur(10px);
+  border:1px solid var(--line);
+  border-radius:4px 18px 18px 18px;
+  color:var(--ink);
+}
+.bubble.user{
+  background:linear-gradient(135deg,rgba(255,154,92,.22),rgba(183,166,255,.15));
+  border:1px solid rgba(255,154,92,.25);
+  border-radius:18px 4px 18px 18px;
+  color:var(--ink);
+  text-align:right;
+}
+.msg-time{
+  font-family:'DM Mono',monospace;
+  font-size:9px;
+  color:var(--mut);
+  display:block;
+  margin-top:6px;
+}
+.msg.user .msg-time{text-align:right;}
+
+/* ── inline bar chart in bubble ── */
+.mini-bars{
+  margin-top:12px;
+  display:flex;flex-direction:column;gap:8px;
+}
+.mini-bar-row{display:flex;align-items:center;gap:10px;}
+.mini-bar-label{
+  font-family:'DM Mono',monospace;
+  font-size:10px;
+  color:var(--mut);
+  width:80px;
+  flex-shrink:0;
+  text-align:right;
+}
+.mini-bar-track{
+  flex:1;
+  height:6px;
+  background:var(--line);
+  border-radius:999px;
+  overflow:hidden;
+}
+.mini-bar-fill{
+  height:100%;
+  border-radius:999px;
+  animation:barFill .9s cubic-bezier(.4,0,.2,1) both;
+}
+.mini-bar-pct{
+  font-family:'DM Mono',monospace;
+  font-size:10px;
+  color:var(--ink);
+  width:30px;
+  flex-shrink:0;
+}
+
+/* ── comparison table in bubble ── */
+.cmp-table{
+  width:100%;
+  border-collapse:collapse;
+  margin-top:12px;
+  font-family:'DM Mono',monospace;
+  font-size:11px;
+}
+.cmp-table th{
+  color:var(--mut);
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  font-size:9px;
+  font-weight:500;
+  padding:5px 10px;
+  text-align:left;
+  border-bottom:1px solid var(--line);
+}
+.cmp-table td{
+  padding:7px 10px;
+  border-bottom:1px solid rgba(255,255,255,.04);
+  color:var(--ink);
+}
+.cmp-table tr:last-child td{border-bottom:none;}
+.td-neg{color:var(--aq);}
+.td-pos{color:var(--err);}
+.td-neu{color:var(--mut);}
+
+/* scenario link */
+.scenario-link{
+  display:inline-flex;align-items:center;gap:5px;
+  font-family:'DM Mono',monospace;
+  font-size:11px;
+  color:var(--cu);
+  margin-top:10px;
+  transition:gap .2s;
+}
+.scenario-link:hover{gap:8px;}
+
+/* recommendation box */
+.rec-box{
+  margin-top:12px;
+  padding:10px 14px;
+  background:rgba(94,242,192,.07);
+  border:1px solid rgba(94,242,192,.2);
+  border-radius:10px;
+  font-size:13px;
+  color:var(--aq);
+  line-height:1.6;
+}
+.rec-box strong{color:var(--ink);}
+
+/* highlight inline */
+.hl-cu{color:var(--cu);font-weight:600;}
+.hl-aq{color:var(--aq);font-weight:600;}
+.hl-vi{color:var(--vi);font-weight:600;}
+
+/* Typing bubble */
+.typing-bubble{
+  display:none;
+  align-items:center;gap:12px;
+  animation:fadeUp .3s ease both;
+}
+.typing-bubble.visible{display:flex;}
+.typing-dots{
+  display:flex;align-items:center;gap:5px;
+  background:var(--glass);
+  border:1px solid var(--line);
+  border-radius:4px 18px 18px 18px;
+  padding:14px 18px;
+  backdrop-filter:blur(10px);
+}
+.td{
+  width:7px;height:7px;
+  border-radius:50%;
+  background:var(--mut);
+}
+.td:nth-child(1){animation:dot1 1.2s infinite ease-in-out .0s;}
+.td:nth-child(2){animation:dot1 1.2s infinite ease-in-out .2s;}
+.td:nth-child(3){animation:dot1 1.2s infinite ease-in-out .4s;}
+
+/* ═══════════════════════════════════════════════
+   CHAT INPUT
+═══════════════════════════════════════════════ */
+.chat-input-area{
+  flex-shrink:0;
+  padding:16px 24px;
+  background:var(--glass);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  border-top:1px solid var(--line);
+}
+.input-row{
+  display:flex;align-items:flex-end;gap:10px;
+}
+.input-wrap{
+  flex:1;
+  display:flex;align-items:flex-end;gap:8px;
+  background:rgba(255,255,255,.05);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:10px 14px;
+  transition:border-color .2s;
+}
+.input-wrap:focus-within{border-color:var(--cu);}
+.icon-sm{
+  flex-shrink:0;
+  color:var(--mut);
+  display:flex;align-items:center;
+  transition:color .2s;
+}
+.icon-sm:hover{color:var(--ink);}
+#chatInput{
+  flex:1;
+  background:none;
+  border:none;
+  outline:none;
+  color:var(--ink);
+  font-family:'Inter',sans-serif;
+  font-size:14px;
+  resize:none;
+  max-height:160px;
+  min-height:22px;
+  overflow-y:auto;
+  line-height:1.5;
+}
+#chatInput::placeholder{color:var(--mut);}
+#sendBtn{
+  flex-shrink:0;
+  min-height:44px;
+  min-width:44px;
+  padding:0 18px;
+}
+.input-note{
+  font-family:'DM Mono',monospace;
+  font-size:9px;
+  color:var(--mut);
+  text-align:center;
+  margin-top:10px;
+  letter-spacing:.06em;
+}
+
+/* ═══════════════════════════════════════════════
+   MOBILE
+═══════════════════════════════════════════════ */
+@media (max-width:900px){
+  .sidebar{transform:translateX(-260px);}
+  body.sb-open .sidebar{transform:translateX(0);}
+  body.sb-open .sb-overlay{display:block;}
+  .app-main{margin-left:0;}
+  #mb{display:flex;}
+  .sb-overlay{
+    display:none;
+    position:fixed;inset:0;
+    background:rgba(0,0,0,.55);
+    z-index:99;
+  }
+  .two-panel{
+    grid-template-columns:1fr;
+    grid-template-rows:auto 1fr;
+  }
+  .ctx-panel{
+    display:none;
+  }
+  .bubble{max-width:88%;}
+}
+@media (max-width:600px){
+  .topbar{padding:0 16px;}
+  .chat-messages{padding:16px;}
+  .chat-input-area{padding:12px 16px;}
+  .chat-header{padding:12px 16px;}
+}
+</style>
+</head>
+
+<body>
+<!-- ═══════════════════════════════════
+     SIDEBAR
+═══════════════════════════════════ -->
+<aside class="sidebar" id="sidebar">
+  <!-- Logo -->
+  <div class="sb-logo">
+    <div class="logo-ring"></div>
+    <span class="logo-text">CircuLCA</span>
+  </div>
+
+  <!-- Navigation -->
+  <nav class="sb-nav">
+    <a href="dashboard.html" class="nav-item">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/>
+        <rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/>
+      </svg>
+      Dashboard
+    </a>
+    <a href="data-input.html" class="nav-item">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+        <rect x="9" y="3" width="6" height="4" rx="1"/>
+        <line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/>
+      </svg>
+      Data Input
+    </a>
+    <a href="scenario.html" class="nav-item">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/>
+        <circle cx="8" cy="6" r="2" fill="currentColor" stroke="none"/><circle cx="16" cy="12" r="2" fill="currentColor" stroke="none"/><circle cx="11" cy="18" r="2" fill="currentColor" stroke="none"/>
+      </svg>
+      Scenario Manager
+    </a>
+    <a href="reports.html" class="nav-item">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/>
+        <line x1="6" y1="20" x2="6" y2="14"/><line x1="2" y1="20" x2="22" y2="20"/>
+      </svg>
+      Reports
+    </a>
+    <a href="assistant.html" class="nav-item active">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        <circle cx="9" cy="10" r=".8" fill="currentColor" stroke="none"/>
+        <circle cx="12" cy="10" r=".8" fill="currentColor" stroke="none"/>
+        <circle cx="15" cy="10" r=".8" fill="currentColor" stroke="none"/>
+      </svg>
+      AI Assistant
+    </a>
+    <a href="settings.html" class="nav-item">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+      Settings
+    </a>
+  </nav>
+
+  <!-- User card -->
+  <div class="sb-user">
+    <div class="user-avatar">PS</div>
+    <div class="user-info">
+      <span class="user-name">Priya Sharma</span>
+      <span class="role-badge">Analyst</span>
+    </div>
+  </div>
+</aside>
+
+<!-- Mobile sidebar overlay -->
+<div class="sb-overlay" id="sbOverlay"></div>
+
+<!-- ═══════════════════════════════════
+     MAIN AREA
+═══════════════════════════════════ -->
+<main class="app-main">
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:14px;">
+      <button class="icon-btn" id="mb" aria-label="Menu">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+        </svg>
+      </button>
+      <div class="breadcrumb">
+        CircuLCA
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+        <span>AI Assistant</span>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="notif-wrap">
+        <button class="icon-btn" id="notifBtn" aria-label="Notifications">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+          </svg>
+          <span class="notif-badge" id="notifDot"></span>
+        </button>
+        <div class="notif-pop" id="notifPop">
+          <div class="notif-item">AI context synced with current plant assessment.</div>
+          <div class="notif-item">Try asking about 60% recycled aluminium or EU ETS readiness.</div>
+        </div>
+      </div>
+      <button class="icon-btn" id="th" aria-label="Toggle theme">
+        <svg id="thIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="5"/>
+          <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+          <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Two-panel grid -->
+  <div class="two-panel">
+
+    <!-- ─────────────────────────────
+         LEFT CONTEXT PANEL
+    ───────────────────────────── -->
+    <div class="ctx-panel">
+
+      <!-- Active Context -->
+      <div>
+        <p class="ctx-section-title">Active Context</p>
+        <div class="subcard">
+          <div class="project-name">Aluminium Frame — EV Door Panel</div>
+          <div class="scenario-badge">
+            <svg width="8" height="8" viewBox="0 0 8 8"><circle cx="4" cy="4" r="4" fill="var(--vi)"/></svg>
+            Scenario B — Increased Recycled
+          </div>
+          <div class="dq-label">
+            <span>Data Quality</span>
+            <span>82%</span>
+          </div>
+          <div class="dq-bar"><div class="dq-fill" style="width:82%"></div></div>
+        </div>
+      </div>
+
+      <!-- Ask About chips -->
+      <div>
+        <p class="ctx-section-title">Ask About</p>
+        <div class="chips-grid">
+          <button class="prompt-chip" data-q="Why is my CO2 footprint high?">Why is my CO2 footprint high?</button>
+          <button class="prompt-chip" data-q="How can I improve circularity?">How can I improve circularity?</button>
+          <button class="prompt-chip" data-q="What if I use 60% recycled aluminium?">What if I use 60% recycled aluminium?</button>
+          <button class="prompt-chip" data-q="Show my energy hotspots">Show my energy hotspots</button>
+          <button class="prompt-chip" data-q="Compare top 2 scenarios">Compare top 2 scenarios</button>
+          <button class="prompt-chip" data-q="What is my circularity score?">What is my circularity score?</button>
+        </div>
+      </div>
+
+      <!-- Recent Questions -->
+      <div>
+        <p class="ctx-section-title">Recent Questions</p>
+        <div class="recent-list">
+          <div class="recent-item" data-q="What drives transport emissions?">
+            <span class="recent-dot"></span>
+            What drives transport emissions?
+          </div>
+          <div class="recent-item" data-q="Compare Scenario A vs B emissions">
+            <span class="recent-dot"></span>
+            Compare Scenario A vs B emissions
+          </div>
+          <div class="recent-item" data-q="How does end-of-life affect my score?">
+            <span class="recent-dot"></span>
+            How does end-of-life affect my score?
+          </div>
+        </div>
+      </div>
+
+      <!-- Model pill -->
+      <div class="model-pill">
+        <span class="model-name">CircuLCA · LCA-7B</span>
+        <span class="status-active"><span class="status-dot"></span>Active</span>
+      </div>
+
+    </div><!-- /ctx-panel -->
+
+    <!-- ─────────────────────────────
+         RIGHT CHAT PANEL
+    ───────────────────────────── -->
+    <div class="chat-panel">
+
+      <!-- Chat header -->
+      <div class="chat-header">
+        <div class="chat-title-wrap">
+          <span class="chat-status-dot"></span>
+          <div>
+            <div class="chat-title">AI LCA Assistant</div>
+            <div class="chat-subtitle">Powered by CircuLCA · ReCiPe 2016 / IPCC AR6</div>
+          </div>
+        </div>
+        <button class="btn-g" id="newConvBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          New conversation
+        </button>
+      </div>
+
+      <!-- Messages -->
+      <div class="chat-messages" id="chatMessages">
+
+        <!-- Date separator -->
+        <div class="date-sep">Today</div>
+
+        <!-- ── MSG 1: User ── -->
+        <div class="msg user">
+          <div class="msg-avatar user-av">PS</div>
+          <div class="bubble user">
+            Why is my carbon footprint so high?
+            <span class="msg-time mono">09:12 AM</span>
+          </div>
+        </div>
+
+        <!-- ── MSG 1: AI ── -->
+        <div class="msg">
+          <div class="msg-avatar ai">✦</div>
+          <div class="bubble ai">
+            Your carbon footprint sits at <span class="hl-cu">8.4 kg CO₂-eq/kg</span>, which is <span class="hl-cu">23% above the industry median</span> for automotive aluminium components. Here's how each lifecycle stage contributes:
+
+            <div class="mini-bars">
+              <div class="mini-bar-row">
+                <span class="mini-bar-label">Raw Mining</span>
+                <div class="mini-bar-track"><div class="mini-bar-fill" style="width:8%;background:linear-gradient(90deg,var(--vi),var(--aq))"></div></div>
+                <span class="mini-bar-pct">8%</span>
+              </div>
+              <div class="mini-bar-row">
+                <span class="mini-bar-label">Processing</span>
+                <div class="mini-bar-track"><div class="mini-bar-fill" style="width:42%;background:linear-gradient(90deg,var(--err),var(--cu))"></div></div>
+                <span class="mini-bar-pct">42%</span>
+              </div>
+              <div class="mini-bar-row">
+                <span class="mini-bar-label">Transport</span>
+                <div class="mini-bar-track"><div class="mini-bar-fill" style="width:7%;background:linear-gradient(90deg,var(--vi),var(--aq))"></div></div>
+                <span class="mini-bar-pct">7%</span>
+              </div>
+              <div class="mini-bar-row">
+                <span class="mini-bar-label">Assembly</span>
+                <div class="mini-bar-track"><div class="mini-bar-fill" style="width:28%;background:linear-gradient(90deg,var(--cu),var(--vi))"></div></div>
+                <span class="mini-bar-pct">28%</span>
+              </div>
+              <div class="mini-bar-row">
+                <span class="mini-bar-label">End-of-Life</span>
+                <div class="mini-bar-track"><div class="mini-bar-fill" style="width:15%;background:linear-gradient(90deg,var(--aq),var(--vi))"></div></div>
+                <span class="mini-bar-pct">15%</span>
+              </div>
+            </div>
+
+            <br/>The <span class="hl-cu">Processing stage</span> is your dominant hotspot, driven by <em>coal-intensive grid electricity</em> in the aluminium smelting phase. Switching to renewable energy for smelting could cut this by up to <span class="hl-aq">18%</span>.
+            <span class="msg-time mono">09:12 AM</span>
+          </div>
+        </div>
+
+        <!-- ── MSG 2: User ── -->
+        <div class="msg user">
+          <div class="msg-avatar user-av">PS</div>
+          <div class="bubble user">
+            What if I increase recycled aluminium to 60%?
+            <span class="msg-time mono">09:17 AM</span>
+          </div>
+        </div>
+
+        <!-- ── MSG 2: AI ── -->
+        <div class="msg">
+          <div class="msg-avatar ai">✦</div>
+          <div class="bubble ai">
+            Increasing recycled aluminium content to <span class="hl-vi">60%</span> would yield significant improvements across all key indicators. Here's the projected impact:
+
+            <table class="cmp-table">
+              <thead>
+                <tr>
+                  <th>Indicator</th>
+                  <th>Current</th>
+                  <th>At 60% Recycled</th>
+                  <th>Change</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>CO₂ (kg/kg)</td>
+                  <td>8.4</td>
+                  <td class="td-neg">5.9</td>
+                  <td class="td-neg">−30%</td>
+                </tr>
+                <tr>
+                  <td>Circularity Index</td>
+                  <td>64 pts</td>
+                  <td class="td-neg">81 pts</td>
+                  <td class="td-neg">+17 pts</td>
+                </tr>
+                <tr>
+                  <td>Energy (MJ/kg)</td>
+                  <td>14.2</td>
+                  <td class="td-neg">9.8</td>
+                  <td class="td-neg">−31%</td>
+                </tr>
+                <tr>
+                  <td>Material Cost</td>
+                  <td>Baseline</td>
+                  <td class="td-pos">+4%</td>
+                  <td class="td-pos">+4%</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <br/>The trade-off is a modest <span class="hl-cu">+4% material cost</span>, but the <span class="hl-aq">30% CO₂ reduction</span> would bring you below the industry median and qualify the product for Tier 1 green procurement programmes.
+            <span class="msg-time mono">09:17 AM</span>
+          </div>
+        </div>
+
+        <!-- ── MSG 3: User ── -->
+        <div class="msg user">
+          <div class="msg-avatar user-av">PS</div>
+          <div class="bubble user">
+            Compare with cleaner energy too
+            <span class="msg-time mono">09:24 AM</span>
+          </div>
+        </div>
+
+        <!-- ── MSG 3: AI ── -->
+        <div class="msg">
+          <div class="msg-avatar ai">✦</div>
+          <div class="bubble ai">
+            Here's a full three-scenario comparison combining your current setup, increased recycled content, and a renewable energy switch for smelting:
+
+            <table class="cmp-table">
+              <thead>
+                <tr>
+                  <th>Scenario</th>
+                  <th>CO₂ (kg/kg)</th>
+                  <th>Circularity</th>
+                  <th>Energy (MJ)</th>
+                  <th>Cost Δ</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="color:var(--mut)">A — Baseline</td>
+                  <td>8.4</td>
+                  <td>64 pts</td>
+                  <td>14.2</td>
+                  <td class="td-neu">—</td>
+                </tr>
+                <tr>
+                  <td style="color:var(--vi)">B — 60% Recycled</td>
+                  <td class="td-neg">5.9</td>
+                  <td class="td-neg">81 pts</td>
+                  <td class="td-neg">9.8</td>
+                  <td class="td-pos">+4%</td>
+                </tr>
+                <tr>
+                  <td style="color:var(--aq)">C — 60% Rec + RE Grid</td>
+                  <td class="td-neg">4.1</td>
+                  <td class="td-neg">88 pts</td>
+                  <td class="td-neg">8.3</td>
+                  <td class="td-pos">+9%</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="rec-box">
+              <strong>Recommendation:</strong> Scenario C delivers the most ambitious climate outcome at <span style="color:var(--aq)">−51% CO₂</span> vs. baseline and pushes your circularity score to <span style="color:var(--aq)">88/100</span> — above the EU Green Deal threshold of 85. The additional <span style="color:var(--cu)">+5% cost premium</span> over Scenario B is likely recoverable through carbon credit schemes within 2–3 years.
+            </div>
+
+            <a href="scenario.html" class="scenario-link">
+              View full scenario comparison
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </a>
+            <span class="msg-time mono">09:24 AM</span>
+          </div>
+        </div>
+
+        <!-- Typing indicator -->
+        <div class="typing-bubble" id="typingBubble">
+          <div class="msg-avatar ai">✦</div>
+          <div class="typing-dots">
+            <div class="td"></div>
+            <div class="td"></div>
+            <div class="td"></div>
+          </div>
+        </div>
+
+      </div><!-- /chat-messages -->
+
+      <!-- Chat Input -->
+      <div class="chat-input-area">
+        <div class="input-row">
+          <div class="input-wrap">
+            <!-- Attachment icon -->
+            <button class="icon-sm" id="attachBtn" aria-label="Attach data snippet" title="Insert plant metrics">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
+              </svg>
+            </button>
+            <textarea id="chatInput" rows="1" placeholder="Ask about your LCA results…" aria-label="Chat message"></textarea>
+            <!-- Voice icon -->
+            <button class="icon-sm" id="voiceBtn" aria-label="Sample voice query" title="Dictate sample question">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/>
+              </svg>
+            </button>
+          </div>
+          <button class="btn" id="sendBtn" aria-label="Send message">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+            </svg>
+            Send
+          </button>
+        </div>
+        <p class="input-note">Responses based on ReCiPe 2016 / IPCC AR6 · Not a substitute for professional LCA review</p>
+      </div>
+
+    </div><!-- /chat-panel -->
+  </div><!-- /two-panel -->
+</main>
+
+<!-- ═══════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════ -->
+<script>
+/* ── THEME ── */
+const html = document.documentElement;
+function setT(light){
+  html.setAttribute('data-theme', light ? 'light' : 'dark');
+  try{ localStorage.setItem('circulca_theme', light ? 'light' : 'dark'); }catch(e){}
+  updateThIcon(light);
+}
+function updateThIcon(light){
+  const ic = document.getElementById('thIcon');
+  if(light){
+    ic.innerHTML = `<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>`;
+  } else {
+    ic.innerHTML = `
+      <circle cx="12" cy="12" r="5"/>
+      <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+      <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>`;
+  }
+}
+// Init theme + state on load
+let userInitials = 'PS', userFirst = 'Priya';
+(function(){
+  let saved = null;
+  try{ saved = localStorage.getItem('circulca_theme'); }catch(e){}
+  const preferLight = saved ? (saved === 'light') : window.matchMedia('(prefers-color-scheme: light)').matches;
+  setT(preferLight);
+  try{
+    const u = JSON.parse(localStorage.getItem('circulca_user') || 'null');
+    if(u && u.name){
+      const pts = u.name.trim().split(/\s+/);
+      userInitials = (pts[0][0] + (pts[1] ? pts[1][0] : '')).toUpperCase();
+      userFirst = u.firstName || pts[0];
+      document.querySelector('.user-name').textContent = u.name;
+      if(u.role) document.querySelector('.role-badge').textContent = u.role;
+      document.querySelectorAll('.user-avatar, .user-av').forEach(el => { el.textContent = userInitials; });
+    }
+    const lca = JSON.parse(localStorage.getItem('circulca_lca') || 'null');
+    if(lca && lca.project){
+      document.querySelector('.project-name').textContent = lca.project + ' (' + (lca.metal || 'Al') + ')';
+    }
+  }catch(e){}
+})();
+document.getElementById('th').addEventListener('click', () => {
+  const isLight = html.getAttribute('data-theme') === 'light';
+  setT(!isLight);
+});
+
+/* ── NOTIFICATIONS & INPUT BUTTONS ── */
+const nBtn = document.getElementById('notifBtn'), nPop = document.getElementById('notifPop');
+if(nBtn && nPop){
+  nBtn.addEventListener('click', e => {
+    e.stopPropagation();
+    nPop.classList.toggle('open');
+    const dot = document.getElementById('notifDot');
+    if(dot) dot.style.display = 'none';
+  });
+  document.addEventListener('click', e => {
+    if(!e.target.closest('.notif-wrap')) nPop.classList.remove('open');
+  });
+}
+document.getElementById('attachBtn').addEventListener('click', () => {
+  const ci = document.getElementById('chatInput');
+  ci.value = 'Summarize hotspots for 8.4 kg CO2e/kg and 64/100 circularity';
+  ci.focus();
+});
+document.getElementById('voiceBtn').addEventListener('click', () => {
+  const ci = document.getElementById('chatInput');
+  ci.value = 'How can I improve circularity?';
+  ci.focus();
+});
+
+/* ── HAMBURGER ── */
+const mb = document.getElementById('mb');
+const overlay = document.getElementById('sbOverlay');
+function closeSidebar(){ document.body.classList.remove('sb-open'); }
+mb.addEventListener('click', () => document.body.classList.toggle('sb-open'));
+overlay.addEventListener('click', closeSidebar);
+
+/* ── NEW CONVERSATION ── */
+document.getElementById('newConvBtn').addEventListener('click', () => {
+  const msgs = document.getElementById('chatMessages');
+  // Keep only the date separator
+  const sep = msgs.querySelector('.date-sep');
+  msgs.innerHTML = '';
+  msgs.appendChild(sep);
+  // Welcome message
+  addAIBubble(`Hello, Priya! I'm your <strong>CircuLCA AI Assistant</strong>. How can I help you analyse your LCA results today? You can ask me about hotspots, scenarios, circularity scores, or anything else about your project.`);
+});
+
+/* ── RESPONSE GENERATOR ── */
+function getResponse(q){
+  const lower = q.toLowerCase();
+
+  if(/recycled|recycling|recycle|alumin/.test(lower)){
+    return `Increasing <span class="hl-vi">recycled aluminium</span> content offers substantial benefits:
+    <table class="cmp-table" style="margin-top:12px">
+      <thead><tr><th>Indicator</th><th>Current</th><th>60% Recycled</th><th>Δ</th></tr></thead>
+      <tbody>
+        <tr><td>CO₂ (kg/kg)</td><td>8.4</td><td class="td-neg">5.9</td><td class="td-neg">−30%</td></tr>
+        <tr><td>Circularity</td><td>64 pts</td><td class="td-neg">81 pts</td><td class="td-neg">+17 pts</td></tr>
+        <tr><td>Energy (MJ/kg)</td><td>14.2</td><td class="td-neg">9.8</td><td class="td-neg">−31%</td></tr>
+        <tr><td>Material Cost</td><td>Baseline</td><td class="td-pos">+4%</td><td class="td-pos">+4%</td></tr>
+      </tbody>
+    </table>
+    <br/>The modest <span class="hl-cu">+4% cost increase</span> is typically offset by reduced energy bills and potential carbon credits. This change alone would bring your CO₂ footprint below the automotive industry median of <span class="hl-aq">6.8 kg CO₂-eq/kg</span>.`;
+  }
+
+  if(/hotspot|carbon|co2|co₂|footprint|emission/.test(lower)){
+    return `Your <span class="hl-cu">carbon hotspot analysis</span> reveals the following stage-by-stage breakdown:
+    <div class="mini-bars" style="margin-top:12px">
+      <div class="mini-bar-row">
+        <span class="mini-bar-label">Raw Mining</span>
+        <div class="mini-bar-track"><div class="mini-bar-fill" style="width:8%;background:linear-gradient(90deg,var(--vi),var(--aq))"></div></div>
+        <span class="mini-bar-pct">8%</span>
+      </div>
+      <div class="mini-bar-row">
+        <span class="mini-bar-label">Processing</span>
+        <div class="mini-bar-track"><div class="mini-bar-fill" style="width:42%;background:linear-gradient(90deg,var(--err),var(--cu))"></div></div>
+        <span class="mini-bar-pct">42%</span>
+      </div>
+      <div class="mini-bar-row">
+        <span class="mini-bar-label">Transport</span>
+        <div class="mini-bar-track"><div class="mini-bar-fill" style="width:7%;background:linear-gradient(90deg,var(--vi),var(--aq))"></div></div>
+        <span class="mini-bar-pct">7%</span>
+      </div>
+      <div class="mini-bar-row">
+        <span class="mini-bar-label">Assembly</span>
+        <div class="mini-bar-track"><div class="mini-bar-fill" style="width:28%;background:linear-gradient(90deg,var(--cu),var(--vi))"></div></div>
+        <span class="mini-bar-pct">28%</span>
+      </div>
+      <div class="mini-bar-row">
+        <span class="mini-bar-label">End-of-Life</span>
+        <div class="mini-bar-track"><div class="mini-bar-fill" style="width:15%;background:linear-gradient(90deg,var(--aq),var(--vi))"></div></div>
+        <span class="mini-bar-pct">15%</span>
+      </div>
+    </div>
+    <br/><span class="hl-cu">Processing (42%)</span> is your primary driver, dominated by smelting electricity. Switching to a renewable grid could reduce total footprint by <span class="hl-aq">up to 18%</span>. Your current score of <span class="hl-cu">8.4 kg CO₂-eq/kg</span> is 23% above the industry median.`;
+  }
+
+  if(/circularity|circular|score|index/.test(lower)){
+    return `Your current <span class="hl-vi">Circularity Index</span> is <span class="hl-vi">64 / 100</span>, broken down as follows:
+    <div class="mini-bars" style="margin-top:12px">
+      <div class="mini-bar-row">
+        <span class="mini-bar-label">Recycled Input</span>
+        <div class="mini-bar-track"><div class="mini-bar-fill" style="width:30%;background:linear-gradient(90deg,var(--vi),var(--aq))"></div></div>
+        <span class="mini-bar-pct">30%</span>
+      </div>
+      <div class="mini-bar-row">
+        <span class="mini-bar-label">Recyclability</span>
+        <div class="mini-bar-track"><div class="mini-bar-fill" style="width:85%;background:linear-gradient(90deg,var(--aq),var(--vi))"></div></div>
+        <span class="mini-bar-pct">85%</span>
+      </div>
+      <div class="mini-bar-row">
+        <span class="mini-bar-label">Waste Diversion</span>
+        <div class="mini-bar-track"><div class="mini-bar-fill" style="width:62%;background:linear-gradient(90deg,var(--cu),var(--vi))"></div></div>
+        <span class="mini-bar-pct">62%</span>
+      </div>
+      <div class="mini-bar-row">
+        <span class="mini-bar-label">Lifetime Extend.</span>
+        <div class="mini-bar-track"><div class="mini-bar-fill" style="width:48%;background:linear-gradient(90deg,var(--vi),var(--cu))"></div></div>
+        <span class="mini-bar-pct">48%</span>
+      </div>
+    </div>
+    <br/>Your <span class="hl-cu">low Recycled Input rate (30%)</span> is the primary drag on your score. Increasing to 60% would push your index to an estimated <span class="hl-aq">81/100</span>, exceeding the EU Green Deal procurement threshold of 80.`;
+  }
+
+  if(/compare|scenario|vs|versus/.test(lower)){
+    return `Here's a comparison of your top two scenarios:
+    <table class="cmp-table" style="margin-top:12px">
+      <thead><tr><th>Scenario</th><th>CO₂ (kg/kg)</th><th>Circularity</th><th>Energy (MJ)</th><th>Cost Δ</th></tr></thead>
+      <tbody>
+        <tr><td style="color:var(--mut)">A — Baseline</td><td>8.4</td><td>64 pts</td><td>14.2</td><td class="td-neu">—</td></tr>
+        <tr><td style="color:var(--vi)">B — 60% Recycled</td><td class="td-neg">5.9</td><td class="td-neg">81 pts</td><td class="td-neg">9.8</td><td class="td-pos">+4%</td></tr>
+      </tbody>
+    </table>
+    <div class="rec-box">Scenario B is clearly superior on environmental metrics, with a <strong>−30% CO₂ reduction</strong> and <strong>+17 circularity points</strong> at a marginal cost premium.</div>
+    <a href="scenario.html" class="scenario-link">View full scenario manager <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg></a>`;
+  }
+
+  if(/energy|power|electricity|kwh/.test(lower)){
+    return `Your <span class="hl-cu">energy consumption</span> totals <span class="hl-cu">14.2 MJ/kg</span>. The major consumers are:
+    <div class="mini-bars" style="margin-top:12px">
+      <div class="mini-bar-row">
+        <span class="mini-bar-label">Smelting</span>
+        <div class="mini-bar-track"><div class="mini-bar-fill" style="width:55%;background:linear-gradient(90deg,var(--err),var(--cu))"></div></div>
+        <span class="mini-bar-pct">55%</span>
+      </div>
+      <div class="mini-bar-row">
+        <span class="mini-bar-label">Rolling</span>
+        <div class="mini-bar-track"><div class="mini-bar-fill" style="width:22%;background:linear-gradient(90deg,var(--cu),var(--vi))"></div></div>
+        <span class="mini-bar-pct">22%</span>
+      </div>
+      <div class="mini-bar-row">
+        <span class="mini-bar-label">Coating</span>
+        <div class="mini-bar-track"><div class="mini-bar-fill" style="width:14%;background:linear-gradient(90deg,var(--vi),var(--aq))"></div></div>
+        <span class="mini-bar-pct">14%</span>
+      </div>
+      <div class="mini-bar-row">
+        <span class="mini-bar-label">Other</span>
+        <div class="mini-bar-track"><div class="mini-bar-fill" style="width:9%;background:linear-gradient(90deg,var(--aq),var(--vi))"></div></div>
+        <span class="mini-bar-pct">9%</span>
+      </div>
+    </div>
+    <br/>Transitioning smelting to a <span class="hl-aq">renewable energy grid</span> would cut total energy impact by an estimated <span class="hl-aq">31%</span>.`;
+  }
+
+  // Default / general
+  return `Based on your current LCA data for the <span class="hl-vi">Aluminium Frame — EV Door Panel</span>, here are some key observations:
+  <br/><br/>• Total carbon footprint: <span class="hl-cu">8.4 kg CO₂-eq/kg</span> — 23% above median<br/>
+  • Circularity Index: <span class="hl-vi">64/100</span> — below green procurement threshold<br/>
+  • Primary hotspot: <span class="hl-cu">Processing stage</span> (coal-grid smelting)<br/><br/>
+  <div class="rec-box">
+    <strong>Top 3 recommendations:</strong><br/>
+    1. Increase recycled aluminium content to 60% → saves 30% CO₂<br/>
+    2. Switch smelting grid to renewable energy → saves additional 18%<br/>
+    3. Optimise transport routing → saves 2–4% with low effort
+  </div>
+  Would you like me to deep-dive into any of these areas?`;
+}
+
+/* ── CHAT UTILS ── */
+const msgArea = document.getElementById('chatMessages');
+const typingBubble = document.getElementById('typingBubble');
+
+function formatTime(){
+  return new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+}
+
+function addUserBubble(text){
+  const div = document.createElement('div');
+  div.className = 'msg user';
+  div.innerHTML = `
+    <div class="msg-avatar user-av">${userInitials}</div>
+    <div class="bubble user">
+      ${escHtml(text)}
+      <span class="msg-time mono">${formatTime()}</span>
+    </div>`;
+  msgArea.insertBefore(div, typingBubble);
+  scrollBottom();
+}
+
+function addAIBubble(html){
+  const div = document.createElement('div');
+  div.className = 'msg';
+  div.innerHTML = `
+    <div class="msg-avatar ai">✦</div>
+    <div class="bubble ai">
+      ${html}
+      <span class="msg-time mono">${formatTime()}</span>
+    </div>`;
+  msgArea.insertBefore(div, typingBubble);
+  scrollBottom();
+}
+
+function escHtml(s){
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function scrollBottom(){
+  msgArea.scrollTo({top:msgArea.scrollHeight, behavior:'smooth'});
+}
+
+function showTyping(){
+  typingBubble.classList.add('visible');
+  scrollBottom();
+}
+function hideTyping(){
+  typingBubble.classList.remove('visible');
+}
+
+/* ── SEND ── */
+function sendMessage(){
+  const inp = document.getElementById('chatInput');
+  const text = inp.value.trim();
+  if(!text) return;
+  inp.value = '';
+  inp.style.height = 'auto';
+  addUserBubble(text);
+  showTyping();
+  setTimeout(() => {
+    hideTyping();
+    addAIBubble(getResponse(text));
+  }, 1800);
+}
+
+document.getElementById('sendBtn').addEventListener('click', sendMessage);
+document.getElementById('chatInput').addEventListener('keydown', e => {
+  if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); sendMessage(); }
+});
+
+/* ── AUTO-RESIZE TEXTAREA ── */
+const ta = document.getElementById('chatInput');
+ta.addEventListener('input', function(){
+  this.style.height = 'auto';
+  this.style.height = Math.min(this.scrollHeight, 160) + 'px';
+});
+
+/* ── PROMPT CHIPS ── */
+document.querySelectorAll('.prompt-chip').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const q = btn.dataset.q;
+    document.getElementById('chatInput').value = q;
+    sendMessage();
+  });
+});
+
+/* ── RECENT ITEMS ── */
+document.querySelectorAll('.recent-item').forEach(item => {
+  item.addEventListener('click', () => {
+    const q = item.dataset.q;
+    document.getElementById('chatInput').value = q;
+    sendMessage();
+  });
+});
+
+/* ── SCROLL TO BOTTOM ON LOAD ── */
+window.addEventListener('load', () => scrollBottom());
+</script>
+</body>
+</html>
