@@ -1,13 +1,6 @@
 import { escapeHtml } from '../components/charts.js';
-import { METAL_PROJECTS, USER_ROLES } from '../data/metalProjects.js';
 
 export const ROLE_PRESETS = {
-  admin: {
-    name: 'Root Administrator (Nehal)',
-    email: 'admin@metallca-ops.io',
-    clearance: 'Root Administrator · All Facilities, Raw Database Ingestion, Telemetry Overrides & Model Retraining',
-    defaultPlant: 'proj-al-alpha'
-  },
   analyst: {
     name: 'Nehal Kulkarni',
     email: 'nehal.k@metallca-ops.io',
@@ -31,294 +24,140 @@ export const ROLE_PRESETS = {
     email: 'h.lindqvist@verifylca.org',
     clearance: 'External Verifier · Read-Only Provenance & Audit Trail',
     defaultPlant: 'proj-ni-gamma'
+  },
+  admin: {
+    name: 'Root Administrator (Nehal)',
+    email: 'admin@metallca-ops.io',
+    clearance: 'Root Administrator · All Facilities, Raw Database Ingestion, Telemetry Overrides & Model Retraining',
+    defaultPlant: 'proj-al-alpha'
   }
 };
 
-const ROLE_THEMES = {
-  admin:     { accent: '#b81440', bg: '#ffe5ed', icon: '⚡', short: 'Admin' },
-  analyst:   { accent: '#0f7b5c', bg: '#dff7ee', icon: '🧪', short: 'Analyst' },
-  operator:  { accent: '#5a48b8', bg: '#ebe6ff', icon: '⚙️', short: 'Operator' },
-  executive: { accent: '#c9582a', bg: '#ffe9d9', icon: '📊', short: 'Executive' },
-  auditor:   { accent: '#2463c4', bg: '#dff0ff', icon: '🛡️', short: 'Auditor' }
-};
+const LOGIN_ROLES = [
+  { id: 'analyst', label: 'Sustainability Analyst' },
+  { id: 'operator', label: 'Plant Operator' },
+  { id: 'executive', label: 'Decision Maker' },
+  { id: 'auditor', label: 'Consultant / Auditor' },
+  { id: 'admin', label: 'Admin' }
+];
 
 export function renderLoginView(state) {
   const {
     loginMode = 'signin',
     loginRoleId = 'analyst',
-    loginPlantId = METAL_PROJECTS[0].id,
     loginEmail = ROLE_PRESETS.analyst.email,
-    loginPassword = '',
-    loginShowPassword = false,
-    loginError = '',
+    loginPassword = 'plant-lca-demo-key',
     loginRemember = true
   } = state;
 
-  const isSignIn = loginMode !== 'register';
-  const selectedRole = USER_ROLES.find((r) => r.id === loginRoleId) || USER_ROLES[0];
-  const selectedPlant = METAL_PROJECTS.find((p) => p.id === loginPlantId) || METAL_PROJECTS[0];
-  const preset = ROLE_PRESETS[selectedRole.id] || ROLE_PRESETS.analyst;
-  const rt = ROLE_THEMES[selectedRole.id] || ROLE_THEMES.analyst;
+  const isUp = loginMode === 'register';
 
   return `
-<div class="auth-shell">
-  <!-- ░░ LEFT: SOFT PASTEL CLEARANCE SHOWCASE ░░ -->
-  <aside class="auth-left" style="--role-color:${rt.accent};--role-bg:${rt.bg};">
-    <div class="auth-left-aura"></div>
-
-    <div class="auth-left-content">
-      <button type="button" class="auth-back" data-action="go-landing">
-        ← Back to Overview
-      </button>
-
-      <div>
-        <div class="auth-orbit-badge">
-          <div class="auth-orbit-ring">
-            <div class="auth-orbit-core">${rt.icon}</div>
-          </div>
-          <div>
-            <div class="lp-mono" style="font-size:10.5px;font-weight:700;color:${rt.accent};letter-spacing:0.1em;">
-              RBAC PERSONA GATE
-            </div>
-            <div style="font-size:18px;font-weight:800;letter-spacing:-0.02em;">
-              Metal<em class="lp-serif" style="color:${rt.accent};">LCA</em> Workspace
-            </div>
-          </div>
-        </div>
-
-        <h2 class="auth-left-title" style="margin-top:14px;">
-          Plant-grade <em>sustainable</em> intelligence starts here.
-        </h2>
+<div class="circulca-login ${isUp ? 'reg' : ''}">
+  <canvas id="login-gl"></canvas>
+  <div class="shell">
+    <main class="form" id="card">
+      <div class="top">
+        <a class="lg" href="#" data-action="go-landing" title="Back to CircuLCA Overview"><i></i>CircuLCA</a>
+        <button id="th" class="tg" type="button" aria-label="Toggle light or dark theme">Light</button>
       </div>
 
-      <!-- Active Clearance Card -->
-      <div class="auth-clearance-card">
-        <div class="auth-clearance-head">
-          <span class="lp-mono" style="font-size:10.5px;font-weight:700;color:${rt.accent};">ACTIVE CLEARANCE</span>
-          <span class="lp-pill" style="background:${rt.bg};color:${rt.accent};font-size:11px;padding:3px 10px;">
-            ${escapeHtml(selectedRole.badge)}
-          </span>
-        </div>
-
-        <div class="auth-clearance-row">
-          <span>Identity</span>
-          <strong>${escapeHtml(preset.name)}</strong>
-        </div>
-        <div class="auth-clearance-row">
-          <span>Plant Facility</span>
-          <strong>${escapeHtml(selectedPlant.metal)} · ${escapeHtml(selectedPlant.location.split('/')[0].trim())}</strong>
-        </div>
-        <div class="auth-clearance-row" style="border-bottom:none;">
-          <span>Scope</span>
-          <strong style="font-weight:600;color:var(--p-ink-soft);font-size:11.5px;max-width:230px;">
-            ${escapeHtml(preset.clearance)}
-          </strong>
-        </div>
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" aria-selected="${!isUp ? 'true' : 'false'}" data-m="in" type="button">Sign in</button>
+        <button class="tab" role="tab" aria-selected="${isUp ? 'true' : 'false'}" data-m="up" type="button">Create account</button>
       </div>
 
-      <!-- Live Telemetry Status -->
-      <div class="auth-telemetry-strip">
-        <span style="display:inline-flex;align-items:center;gap:6px;">
-          <span class="lp-live-dot"></span> SCADA 140ms
-        </span>
-        <span>LCA ISO-OK</span>
-        <span>MLflow v1.2.4</span>
-      </div>
-
-      <div class="auth-left-foot">
-        <span>TLS 1.3 · OIDC / SAML 2.0</span>
-        <span>ECOINVENT 4.1</span>
-      </div>
-    </div>
-  </aside>
-
-  <!-- ░░ RIGHT: PASTEL CARD SIGN-IN FORM ░░ -->
-  <main class="auth-right">
-    <div class="auth-card">
-      <h1 class="auth-card-title">
-        ${isSignIn ? 'Sign in to <em>Workspace</em>' : 'Request <em>Plant Access</em>'}
-      </h1>
-      <p class="auth-card-sub">
-        ${isSignIn
-          ? 'Authenticate with enterprise SSO or test immediately with role presets.'
-          : 'Provision a new plant sustainability workspace account with role clearance.'}
+      <h1 id="ttl">${isUp ? 'Create your <em>workspace.</em>' : 'Welcome <em>back.</em>'}</h1>
+      <p class="sub" id="sub">
+        ${isUp
+          ? 'Set up an account to collect data, estimate gaps and compare scenarios.'
+          : 'Pick up your scenarios, hotspots and Circularity Scores where you left off.'}
       </p>
 
-      <!-- Direct Admin Quick Entry -->
-      <div class="auth-admin-banner">
-        <div style="display:flex;align-items:center;gap:10px;">
-          <div style="width:32px;height:32px;border-radius:10px;background:#ffe0e8;display:flex;align-items:center;justify-content:center;font-size:16px;">⚡</div>
-          <div>
-            <div style="font-size:12.5px;font-weight:800;color:#b81440;letter-spacing:-0.01em;">Direct Admin Entry</div>
-            <div style="font-size:11px;color:var(--p-ink-soft);">Bypass persona gate with Root SuperAdmin clearance</div>
-          </div>
-        </div>
-        <button type="button" class="auth-admin-btn" data-action="admin-quick-login">
-          Enter as Admin →
-        </button>
-      </div>
-
-      <!-- Mode Switcher -->
-      <div class="auth-tabs">
-        <button
-          type="button"
-          class="auth-tab ${isSignIn ? 'active' : ''}"
-          data-action="set-login-mode"
-          data-mode="signin">
-          Sign In
-        </button>
-        <button
-          type="button"
-          class="auth-tab ${!isSignIn ? 'active' : ''}"
-          data-action="set-login-mode"
-          data-mode="register">
-          Request Access
-        </button>
-      </div>
-
-      <!-- SSO Providers -->
-      <div class="auth-sso-grid">
-        <button type="button" class="auth-sso-btn" data-action="sso-login" data-provider="Microsoft Entra ID">
-          <span>🟦</span> Entra ID
-        </button>
-        <button type="button" class="auth-sso-btn" data-action="sso-login" data-provider="Google Workspace">
-          <span>🌈</span> Google
-        </button>
-        <button type="button" class="auth-sso-btn" data-action="sso-login" data-provider="Okta OIDC">
-          <span>🔐</span> Okta SSO
-        </button>
-      </div>
-
-      <div class="auth-divider"><span>or sign in with role clearance</span></div>
-
-      <!-- Role Selector Chips -->
-      <div class="auth-role-grid">
-        ${USER_ROLES.map((r) => {
-          const theme = ROLE_THEMES[r.id] || ROLE_THEMES.analyst;
-          const active = r.id === selectedRole.id;
-          return `
-            <button
-              type="button"
-              class="auth-role-chip ${active ? 'active' : ''}"
-              style="${active ? `background:${theme.bg};border-color:${theme.accent};color:${theme.accent};` : ''}"
-              data-action="select-login-role"
-              data-role-id="${escapeHtml(r.id)}">
-              <div>${theme.icon}</div>
-              <div>${theme.short}</div>
-            </button>
-          `;
-        }).join('')}
-      </div>
-
-      ${loginError ? `<div class="auth-error-box">⚠ ${escapeHtml(loginError)}</div>` : ''}
-
-      <form id="loginForm">
-        <div class="auth-field">
-          <div class="auth-label-row">
-            <label for="loginPlantSelect">Plant / Facility</label>
-          </div>
-          <select id="loginPlantSelect" name="plantId" class="auth-input">
-            ${METAL_PROJECTS.map(
-              (p) => `
-              <option value="${escapeHtml(p.id)}" ${p.id === selectedPlant.id ? 'selected' : ''}>
-                ${escapeHtml(p.name)}
-              </option>`
-            ).join('')}
-          </select>
+      <form id="f" novalidate>
+        <span class="lab" id="rl">${isUp ? 'I am a' : 'Sign in as'}</span>
+        <div class="roles" role="radiogroup" aria-labelledby="rl">
+          ${LOGIN_ROLES.map((r) => `
+            <label class="chip">
+              <input
+                type="radio"
+                name="role"
+                value="${escapeHtml(r.id)}"
+                data-role-label="${escapeHtml(r.label)}"
+                ${r.id === loginRoleId ? 'checked' : ''} />
+              <span>${escapeHtml(r.label)}</span>
+            </label>
+          `).join('')}
         </div>
 
-        ${
-          !isSignIn
-            ? `
-          <div class="auth-field">
-            <div class="auth-label-row">
-              <label for="loginFullName">Full Name</label>
-            </div>
-            <input
-              id="loginFullName"
-              name="fullName"
-              type="text"
-              class="auth-input"
-              placeholder="${escapeHtml(preset.name)}"
-              autocomplete="name" />
-          </div>
-        `
-            : ''
-        }
+        <div class="fld rg">
+          <input id="nm" type="text" placeholder=" " autocomplete="name" ${isUp ? 'required' : ''} />
+          <label for="nm">Full name</label>
+        </div>
 
-        <div class="auth-field">
-          <div class="auth-label-row">
-            <label for="loginEmailInput">Corporate Email</label>
-            <button type="button" class="auth-link-btn" data-action="fill-demo-creds">
-              Auto-fill Demo Key
-            </button>
-          </div>
+        <div class="fld">
+          <input id="em" type="email" placeholder=" " autocomplete="email" value="${escapeHtml(loginEmail)}" required />
+          <label for="em">Work email</label>
+        </div>
+
+        <div class="fld">
           <input
-            id="loginEmailInput"
-            name="email"
-            type="email"
-            class="auth-input"
-            value="${escapeHtml(loginEmail)}"
-            placeholder="name@plant-ops.io"
-            autocomplete="email" />
+            id="pw"
+            type="password"
+            placeholder=" "
+            autocomplete="${isUp ? 'new-password' : 'current-password'}"
+            value="${escapeHtml(loginPassword)}"
+            required />
+          <label for="pw">Password</label>
+          <button class="eye" id="eye" type="button" aria-label="Show password">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+          </button>
         </div>
 
-        <div class="auth-field">
-          <div class="auth-label-row">
-            <label for="loginPasswordInput">Access Key / Password</label>
-          </div>
-          <div class="auth-pass-wrap">
-            <input
-              id="loginPasswordInput"
-              name="password"
-              type="${loginShowPassword ? 'text' : 'password'}"
-              class="auth-input"
-              value="${escapeHtml(loginPassword)}"
-              placeholder="Enter password (min 6 chars)"
-              autocomplete="current-password" />
-            <button
-              type="button"
-              class="auth-eye-btn"
-              data-action="toggle-password-vis"
-              aria-label="Toggle password visibility">
-              ${loginShowPassword ? 'Hide' : 'Show'}
-            </button>
-          </div>
+        <div class="str" aria-hidden="true"><span id="sb"></span></div>
+
+        <div class="opts">
+          <label><input type="checkbox" id="rm" ${loginRemember ? 'checked' : ''} />Keep me signed in</label>
+          <button class="lnk" id="fg" type="button">Forgot password?</button>
         </div>
 
-        <div class="auth-remember-row">
-          <label>
-            <input type="checkbox" id="loginRememberCheck" ${loginRemember ? 'checked' : ''} />
-            <span>Keep workspace session active</span>
-          </label>
-          <span class="lp-mono" style="font-size:11px;color:var(--p-mint-ink);">RBAC Enforced</span>
-        </div>
-
-        <button type="submit" class="auth-submit-btn">
-          ${isSignIn ? `Enter as ${rt.short} →` : `Provision ${rt.short} Access →`}
+        <button id="go" type="submit">
+          <span>${isUp ? 'Create account' : 'Sign in'}</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
         </button>
+
+        <div id="msg" role="alert" aria-live="polite"></div>
       </form>
 
-      <div class="auth-quick-row">
-        <div class="auth-quick-title">One-click persona switcher:</div>
-        <div class="auth-quick-btns">
-          ${USER_ROLES.map((r) => {
-            const theme = ROLE_THEMES[r.id] || ROLE_THEMES.analyst;
-            return `
-              <button
-                type="button"
-                class="auth-quick-btn"
-                style="background:${theme.bg};color:${theme.accent};"
-                data-action="login-as-role"
-                data-role-id="${escapeHtml(r.id)}">
-                ${theme.icon} ${theme.short}
-              </button>
-            `;
-          }).join('')}
-        </div>
+      <div class="or">or</div>
+
+      <div class="sso">
+        <button type="button" data-s="Google"><i style="background:#4285F4"></i>Google</button>
+        <button type="button" data-s="Microsoft"><i style="background:#F25022"></i>Microsoft</button>
       </div>
-    </div>
-  </main>
+
+      <p class="fine">Role-based access with activity logs. This is a front-end demo, so no real account is created.</p>
+    </main>
+
+    <aside class="vis">
+      <div class="gl g1"><b>Role-based access</b>Analyst to admin</div>
+      <div class="gl g2"><b>Activity logs</b>Every change recorded</div>
+      <div class="gl g3"><b>Scenario workspace</b>Ready when you are</div>
+    </aside>
+  </div>
+
+  <div id="win" role="status">
+    <div class="k" id="wr">Access granted</div>
+    <h2 id="wh">Welcome, <em>friend.</em></h2>
+    <p>Preparing your workspace...</p>
+    <div class="bar"><i></i></div>
+    <button class="lnk" id="so" type="button">Sign out of demo</button>
+  </div>
 </div>
 `;
 }

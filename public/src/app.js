@@ -37,6 +37,10 @@ import {
   initCircuLca3D,
   show3DCanvas
 } from './components/circulca3d.js';
+import {
+  destroyCircuLcaLogin,
+  initCircuLcaLogin
+} from './components/circulcaLogin3d.js';
 
 function cloneFlows(flows) {
   return flows.map((f) => ({ ...f }));
@@ -432,6 +436,8 @@ function render() {
   const root = document.getElementById('app');
 
   if (state.screen === 'landing') {
+    destroyCircuLcaLogin();
+    document.body.classList.remove('circulca-login-active');
     root.className = 'app-public';
     root.innerHTML = `${renderLandingView(state)}${renderToasts()}`;
     show3DCanvas(true);
@@ -443,10 +449,25 @@ function render() {
   destroyCircuLca3D();
 
   if (state.screen === 'login') {
+    document.body.classList.add('circulca-login-active');
     root.className = 'app-public';
     root.innerHTML = `${renderLoginView(state)}${renderToasts()}`;
+    initCircuLcaLogin({
+      state,
+      rolePresets: ROLE_PRESETS,
+      onCompleteSignIn: (payload) => completeSignIn(payload),
+      onGoLanding: () => {
+        state.screen = 'landing';
+        window.location.hash = '';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        render();
+      }
+    });
     return;
   }
+
+  destroyCircuLcaLogin();
+  document.body.classList.remove('circulca-login-active');
 
   const derived = computeDerivedState();
   root.className = 'app-shell';
@@ -542,43 +563,14 @@ document.addEventListener('click', (e) => {
     state.loginEmail = preset.email;
     state.loginPassword = 'plant-lca-demo-key';
     state.screen = 'login';
+    window.location.hash = 'login';
     window.scrollTo({ top: 0, behavior: 'smooth' });
     render();
-  } else if (action === 'set-login-mode') {
-    state.loginMode = actionEl.dataset.mode;
-    state.loginError = '';
-    render();
-  } else if (action === 'select-login-role') {
-    const rId = actionEl.dataset.roleId;
-    const preset = ROLE_PRESETS[rId] || ROLE_PRESETS.analyst;
-    state.loginRoleId = rId;
-    state.loginPlantId = preset.defaultPlant;
-    state.loginEmail = preset.email;
-    state.loginError = '';
-    render();
-  } else if (action === 'toggle-password-vis') {
-    state.loginShowPassword = !state.loginShowPassword;
-    render();
-  } else if (action === 'fill-demo-creds') {
-    const preset = ROLE_PRESETS[state.loginRoleId] || ROLE_PRESETS.analyst;
-    state.loginEmail = preset.email;
-    state.loginPassword = 'plant-lca-demo-key';
-    state.loginError = '';
-    render();
-  } else if (action === 'sso-login') {
-    const provider = actionEl.dataset.provider;
-    const preset = ROLE_PRESETS[state.loginRoleId] || ROLE_PRESETS.analyst;
-    completeSignIn({
-      email: state.loginEmail || preset.email,
-      name: preset.name,
-      roleId: state.loginRoleId,
-      plantId: state.loginPlantId,
-      authMethod: `SSO (${provider})`
-    });
   } else if (action === 'sign-out') {
     addAudit(derived.currentRole.label, 'Signed out of workspace session', state.userSession?.email || '');
     state.userSession = null;
     state.screen = 'login';
+    window.location.hash = 'login';
     pushToast('Signed out cleanly.');
     render();
   } else if (action === 'navigate') {
@@ -716,11 +708,6 @@ document.addEventListener('change', (e) => {
   } else if (target.id === 'scenarioMetricSelect') {
     state.scenarioMetric = target.value;
     render();
-  } else if (target.id === 'loginPlantSelect') {
-    state.loginPlantId = target.value;
-    render();
-  } else if (target.id === 'loginRememberCheck') {
-    state.loginRemember = target.checked;
   } else if (target.id === 'csvFileInput' && target.files?.[0]) {
     const file = target.files[0];
     const reader = new FileReader();
@@ -734,10 +721,6 @@ document.addEventListener('input', (e) => {
   if (target.id === 'landingScrapSlider') {
     state.landingScrapPct = Number(target.value);
     render();
-  } else if (target.id === 'loginEmailInput') {
-    state.loginEmail = target.value;
-  } else if (target.id === 'loginPasswordInput') {
-    state.loginPassword = target.value;
   } else if (target.dataset?.scenarioKey) {
     const key = target.dataset.scenarioKey;
     state.projectScenarios[state.projectId][key] = Number(target.value);
@@ -752,36 +735,6 @@ document.addEventListener('input', (e) => {
 });
 
 document.addEventListener('submit', (e) => {
-  if (e.target.id === 'loginForm') {
-    e.preventDefault();
-    const fd = new FormData(e.target);
-    const email = String(fd.get('email') || '').trim();
-    const password = String(fd.get('password') || '').trim();
-    const fullName = String(fd.get('fullName') || '').trim();
-    const plantId = String(fd.get('plantId') || state.loginPlantId);
-
-    if (!email || !email.includes('@')) {
-      state.loginError = 'Please enter a valid corporate or plant email address.';
-      render();
-      return;
-    }
-    if (password.length < 6) {
-      state.loginError = 'Access key / password must be at least 6 characters.';
-      render();
-      return;
-    }
-
-    const preset = ROLE_PRESETS[state.loginRoleId] || ROLE_PRESETS.analyst;
-    completeSignIn({
-      email,
-      name: fullName || preset.name,
-      roleId: state.loginRoleId,
-      plantId,
-      authMethod: state.loginMode === 'register' ? 'Provisioned Plant Access' : 'Password Auth'
-    });
-    return;
-  }
-
   if (e.target.id === 'manualFlowForm') {
     e.preventDefault();
     const fd = new FormData(e.target);
