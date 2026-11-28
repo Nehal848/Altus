@@ -308,11 +308,12 @@ function frame(ts) {
   const q = S[k2] || S[0];
   const L = (u, v) => u + (v - u) * f;
   const mob = window.innerWidth < 900;
+  const smMob = window.innerWidth < 520;
   const d = RM ? 1 : 0.07;
 
   const tx2 = mob ? 0 : L(p.x, q.x);
-  const tz = L(p.z, q.z) - (mob ? 3 : 0);
-  const ts2 = L(p.s, q.s) * (mob ? 0.7 : 1);
+  const tz = L(p.z, q.z) - (smMob ? 4.5 : mob ? 3 : 0);
+  const ts2 = L(p.s, q.s) * (smMob ? 0.48 : mob ? 0.65 : 1);
 
   outer.position.x += (tx2 - outer.position.x) * d * 0.8;
   outer.position.z += (tz - outer.position.z) * d * 0.8;
@@ -352,6 +353,10 @@ function frame(ts) {
   outer.updateMatrixWorld(true);
   for (let c2 = 0; c2 < 4; c2++) {
     if (tls[c2]) {
+      if (mob) {
+        tls[c2].style.opacity = '0';
+        continue;
+      }
       const v3 = new window.THREE.Vector3((c2 - 1.5) * 2.8, rows[c2] * 0.6 - 0.75, 0);
       inner.localToWorld(v3);
       v3.project(cam);
