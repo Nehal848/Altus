@@ -1,12 +1,6 @@
 node_modules/
-<<<<<<< HEAD
 *.log
 .env
 .DS_Store
-npm-debug.log*
-D:\npm-cache\
-=======
-.DS_Store
 Thumbs.db
-*.log
->>>>>>> origin/dev
+npm-debug.log*

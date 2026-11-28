@@ -1,33 +1,21 @@
 {
-<<<<<<< HEAD
-  "name": "metallurgy-ai-lca-platform",
+  "name": "circulca",
   "version": "1.0.0",
-  "description": "AI-Driven Life Cycle Assessment (LCA) Platform for Sustainable Metallurgy & Mining",
+  "description": "CircuLCA — AI-Driven Circular Life Cycle Assessment & 3D Metallurgy Platform",
   "type": "module",
   "scripts": {
     "start": "node server.mjs",
     "test": "node --test tests/lca-engine.test.mjs"
   },
-  "keywords": ["lca", "metallurgy", "sustainability", "ai", "carbon-credits"],
-=======
-  "name": "circulca",
-  "version": "1.0.0",
-  "description": "AI-driven Circular Life Cycle Assessment (LCA) and Optimization Platform for mining and metallurgy.",
-  "main": "server.js",
-  "scripts": {
-    "start": "node server.js",
-    "dev": "node server.js",
-    "serve": "node server.js --no-open",
-    "check": "node scripts/check.js"
-  },
   "keywords": [
     "lca",
     "circular-economy",
-    "sustainability",
     "metallurgy",
     "aluminium",
-    "copper"
+    "copper",
+    "sustainability",
+    "ai",
+    "carbon-credits"
   ],
->>>>>>> origin/dev
   "license": "MIT"
 }

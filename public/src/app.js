@@ -32,6 +32,12 @@ import { renderCarbonView } from './views/carbonView.js';
 import { renderReportsView } from './views/reportsView.js';
 import { renderArchitectureView } from './views/architectureView.js';
 
+import {
+  destroyCircuLca3D,
+  initCircuLca3D,
+  show3DCanvas
+} from './components/circulca3d.js';
+
 function cloneFlows(flows) {
   return flows.map((f) => ({ ...f }));
 }
@@ -428,8 +434,13 @@ function render() {
   if (state.screen === 'landing') {
     root.className = 'app-public';
     root.innerHTML = `${renderLandingView(state)}${renderToasts()}`;
+    show3DCanvas(true);
+    initCircuLca3D();
     return;
   }
+
+  show3DCanvas(false);
+  destroyCircuLca3D();
 
   if (state.screen === 'login') {
     root.className = 'app-public';
