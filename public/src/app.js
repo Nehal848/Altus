@@ -288,11 +288,11 @@ function renderNav(derived) {
 
   return `
     <aside class="sidebar">
-      <div class="brand" style="cursor:pointer;" data-action="go-landing" title="Back to Landing Overview">
-        <div class="brand-mark">M</div>
+      <div class="brand" style="cursor:pointer;" data-action="go-landing" title="Back to CircuLCA Overview">
+        <div class="brand-mark" aria-hidden="true"><i></i></div>
         <div>
-          <div class="brand-title">MetalLCA AI</div>
-          <div class="brand-sub">Sustainable Metallurgy Suite</div>
+          <div class="brand-title">CircuLCA</div>
+          <div class="brand-sub">Circular Metallurgy Suite</div>
         </div>
       </div>
 
@@ -355,7 +355,7 @@ function renderTopbar(derived) {
       </div>
 
       <div class="topbar-right">
-        <span class="pill emerald">${escapeHtml(derived.currentRole.badge)}</span>
+        <span class="pill ${derived.currentRole.id === 'admin' ? 'copper' : 'emerald'}">${escapeHtml(derived.currentRole.badge)}</span>
         <button class="btn btn-sm" data-action="toggle-drawer">
           Alerts (${derived.annotatedTelemetry.filter((t) => t.isAnomaly).length + derived.flows.filter((f) => f.missing && !f.imputed).length})
         </button>

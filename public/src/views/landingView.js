@@ -25,7 +25,6 @@ export function renderLandingView(state) {
       <a href="#ask">Assistant</a>
     </div>
     <button id="th" class="tg" type="button" aria-label="Toggle light or dark theme">Light</button>
-    <button class="tg" type="button" data-action="admin-quick-login" title="Quick Admin Entry" style="font-weight:700;color:var(--cu);border-color:rgba(255,154,92,0.4);min-height:34px;padding:0 11px;font-size:12px;">⚡ Admin</button>
     <button class="btn g" type="button" data-action="go-login">Sign In</button>
     <button class="btn" type="button" data-action="enter-demo">Request a demo</button>
   </nav>
