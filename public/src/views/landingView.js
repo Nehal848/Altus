@@ -16,7 +16,7 @@ export function renderLandingView(state) {
   <!-- ── Top Floating Glass Navbar ── -->
   <nav>
     <div class="lg" data-action="go-landing" style="cursor:pointer;" title="CircuLCA Home">
-      <i></i>CircuLCA
+      <i></i><span>CircuLCA</span>
     </div>
     <div class="ls">
       <a href="#flow">Material flow</a>
@@ -290,8 +290,8 @@ export function renderLandingView(state) {
         </div>
 
         <div class="foot">
-          <span>CircuLCA</span>
-          <span>AI-driven circular LCA and optimization · ISO 14040/44</span>
+          <span>CircuLCA · ISO 14040/44</span>
+          <button type="button" class="btn g" data-action="go-login" style="min-height:32px;padding:0 14px;font-size:12px;">Sign In to Plant Workspace →</button>
         </div>
       </div>
     </section>

@@ -484,10 +484,12 @@ document.addEventListener('click', (e) => {
   // Landing & Login Navigation Actions
   if (action === 'go-landing') {
     state.screen = 'landing';
+    window.location.hash = '';
     window.scrollTo({ top: 0, behavior: 'smooth' });
     render();
   } else if (action === 'go-login') {
     state.screen = 'login';
+    window.location.hash = 'login';
     state.loginError = '';
     window.scrollTo({ top: 0, behavior: 'smooth' });
     render();
@@ -829,4 +831,22 @@ setInterval(() => {
   }
 }, 4000);
 
+function handleHashRoute() {
+  const hash = (window.location.hash || '').toLowerCase();
+  if (hash === '#login' || hash === '#signin') {
+    state.screen = 'login';
+    state.loginError = '';
+  } else if (hash === '#workspace' || hash === '#dashboard' || hash === '#app') {
+    state.screen = 'workspace';
+  } else if (hash === '#landing' || hash === '#home') {
+    state.screen = 'landing';
+  }
+}
+
+window.addEventListener('hashchange', () => {
+  handleHashRoute();
+  render();
+});
+
+handleHashRoute();
 render();
