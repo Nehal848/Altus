@@ -1346,10 +1346,40 @@ nav{transition:background-color .4s,border-color .4s}
   background: var(--p-border);
 }
 
+.auth-admin-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: linear-gradient(135deg, #fff0f5 0%, #ffe3ed 100%);
+  border: 1px solid rgba(184, 20, 64, 0.24);
+  border-radius: 14px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+}
+.auth-admin-btn {
+  background: linear-gradient(135deg, #b81440, #8a0c2c);
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  padding: 7px 16px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(184, 20, 64, 0.25);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  white-space: nowrap;
+}
+.auth-admin-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(184, 20, 64, 0.38);
+}
+
 .auth-role-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 7px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
   margin-bottom: 14px;
 }
 .auth-role-chip {

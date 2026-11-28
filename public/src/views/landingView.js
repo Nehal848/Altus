@@ -25,6 +25,7 @@ export function renderLandingView(state) {
       <a href="#ask">Assistant</a>
     </div>
     <button id="th" class="tg" type="button" aria-label="Toggle light or dark theme">Light</button>
+    <button class="tg" type="button" data-action="admin-quick-login" title="Quick Admin Entry" style="font-weight:700;color:var(--cu);border-color:rgba(255,154,92,0.4);min-height:34px;padding:0 11px;font-size:12px;">⚡ Admin</button>
     <button class="btn g" type="button" data-action="go-login">Sign In</button>
     <button class="btn" type="button" data-action="enter-demo">Request a demo</button>
   </nav>
@@ -291,7 +292,10 @@ export function renderLandingView(state) {
 
         <div class="foot">
           <span>CircuLCA · ISO 14040/44</span>
-          <button type="button" class="btn g" data-action="go-login" style="min-height:32px;padding:0 14px;font-size:12px;">Sign In to Plant Workspace →</button>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;">
+            <button type="button" class="btn g" data-action="admin-quick-login" style="min-height:32px;padding:0 14px;font-size:12px;color:var(--cu);border-color:rgba(255,154,92,0.4);">⚡ Admin Entry</button>
+            <button type="button" class="btn g" data-action="go-login" style="min-height:32px;padding:0 14px;font-size:12px;">Sign In to Plant Workspace →</button>
+          </div>
         </div>
       </div>
     </section>

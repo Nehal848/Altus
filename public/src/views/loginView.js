@@ -2,6 +2,12 @@ import { escapeHtml } from '../components/charts.js';
 import { METAL_PROJECTS, USER_ROLES } from '../data/metalProjects.js';
 
 export const ROLE_PRESETS = {
+  admin: {
+    name: 'Root Administrator (Nehal)',
+    email: 'admin@metallca-ops.io',
+    clearance: 'Root Administrator · All Facilities, Raw Database Ingestion, Telemetry Overrides & Model Retraining',
+    defaultPlant: 'proj-al-alpha'
+  },
   analyst: {
     name: 'Nehal Kulkarni',
     email: 'nehal.k@metallca-ops.io',
@@ -29,6 +35,7 @@ export const ROLE_PRESETS = {
 };
 
 const ROLE_THEMES = {
+  admin:     { accent: '#b81440', bg: '#ffe5ed', icon: '⚡', short: 'Admin' },
   analyst:   { accent: '#0f7b5c', bg: '#dff7ee', icon: '🧪', short: 'Analyst' },
   operator:  { accent: '#5a48b8', bg: '#ebe6ff', icon: '⚙️', short: 'Operator' },
   executive: { accent: '#c9582a', bg: '#ffe9d9', icon: '📊', short: 'Executive' },
@@ -136,6 +143,20 @@ export function renderLoginView(state) {
           ? 'Authenticate with enterprise SSO or test immediately with role presets.'
           : 'Provision a new plant sustainability workspace account with role clearance.'}
       </p>
+
+      <!-- Direct Admin Quick Entry -->
+      <div class="auth-admin-banner">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="width:32px;height:32px;border-radius:10px;background:#ffe0e8;display:flex;align-items:center;justify-content:center;font-size:16px;">⚡</div>
+          <div>
+            <div style="font-size:12.5px;font-weight:800;color:#b81440;letter-spacing:-0.01em;">Direct Admin Entry</div>
+            <div style="font-size:11px;color:var(--p-ink-soft);">Bypass persona gate with Root SuperAdmin clearance</div>
+          </div>
+        </div>
+        <button type="button" class="auth-admin-btn" data-action="admin-quick-login">
+          Enter as Admin →
+        </button>
+      </div>
 
       <!-- Mode Switcher -->
       <div class="auth-tabs">

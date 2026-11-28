@@ -6,6 +6,12 @@
 
 export const USER_ROLES = [
   {
+    id: 'admin',
+    label: 'Plant Administrator',
+    badge: 'Root / SuperAdmin',
+    focus: 'Full plant telemetry override, raw database ingestion, AI model tuning & audit access control'
+  },
+  {
     id: 'analyst',
     label: 'Sustainability Analyst',
     badge: 'ISO 14040 / LCIA',

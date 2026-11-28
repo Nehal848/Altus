@@ -493,6 +493,14 @@ document.addEventListener('click', (e) => {
     state.loginError = '';
     window.scrollTo({ top: 0, behavior: 'smooth' });
     render();
+  } else if (action === 'admin-quick-login') {
+    completeSignIn({
+      email: ROLE_PRESETS.admin.email,
+      name: ROLE_PRESETS.admin.name,
+      roleId: 'admin',
+      plantId: 'proj-al-alpha',
+      authMethod: 'Admin Direct Entry'
+    });
   } else if (action === 'enter-demo') {
     completeSignIn({
       email: ROLE_PRESETS.analyst.email,
@@ -833,7 +841,15 @@ setInterval(() => {
 
 function handleHashRoute() {
   const hash = (window.location.hash || '').toLowerCase();
-  if (hash === '#login' || hash === '#signin') {
+  if (hash === '#admin') {
+    completeSignIn({
+      email: ROLE_PRESETS.admin.email,
+      name: ROLE_PRESETS.admin.name,
+      roleId: 'admin',
+      plantId: 'proj-al-alpha',
+      authMethod: 'Admin Direct Entry'
+    });
+  } else if (hash === '#login' || hash === '#signin') {
     state.screen = 'login';
     state.loginError = '';
   } else if (hash === '#workspace' || hash === '#dashboard' || hash === '#app') {
