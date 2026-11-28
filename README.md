@@ -1,4 +1,4 @@
-# CircuLCA – 3D Circular Life Cycle Assessment Platform
+# Altus– 3D Circular Life Cycle Assessment Platform
 
 AI-driven circular Life Cycle Assessment (LCA) and optimization platform for metallurgy and mining (Aluminium, Copper, Nickel). Turn production data into footprints, Circularity Scores, and AI-guided what-if scenarios explored in real-time 3D.
 
